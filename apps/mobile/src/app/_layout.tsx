@@ -1,8 +1,9 @@
 import "../global.css";
 
 import { authClient } from "@/lib/auth";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { PortalHost } from "@rn-primitives/portal";
 import { useFonts } from "expo-font";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
@@ -54,6 +55,7 @@ export default function RootLayout() {
 					<Stack.Screen name="(authenticated)" />
 				</Stack.Protected>
 			</Stack>
+			<PortalHost />
 		</ThemeProvider>
 	);
 }

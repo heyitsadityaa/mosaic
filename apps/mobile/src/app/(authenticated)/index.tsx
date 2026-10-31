@@ -10,8 +10,8 @@ export default function HabitsScreen() {
 		<ThemedView>
 			<SafeAreaView>
 				<ThemedText>Hello World!</ThemedText>
-				<Button className="" variant="link">
-					<Text>aaa</Text>
+				<Button>
+					<Text>Habits</Text>
 				</Button>
 			</SafeAreaView>
 		</ThemedView>
