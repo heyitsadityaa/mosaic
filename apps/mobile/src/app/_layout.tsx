@@ -2,9 +2,23 @@ import "../global.css";
 
 import { authClient } from "@/lib/auth";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
+
+const fontMap = {
+	"Inter-Regular": require("@/assets/fonts/Inter/Inter_18pt-Regular.ttf"),
+	"Inter-Medium": require("@/assets/fonts/Inter/Inter_18pt-Medium.ttf"),
+	"Inter-SemiBold": require("@/assets/fonts/Inter/Inter_18pt-SemiBold.ttf"),
+	"Inter-Bold": require("@/assets/fonts/Inter/Inter_18pt-Bold.ttf"),
+	"Inter-ExtraBold": require("@/assets/fonts/Inter/Inter_18pt-ExtraBold.ttf"),
+	"JetBrainsMono-Regular": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-Regular.ttf"),
+	"JetBrainsMono-Medium": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-Medium.ttf"),
+	"JetBrainsMono-SemiBold": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-SemiBold.ttf"),
+	"JetBrainsMono-Bold": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-Bold.ttf"),
+	"JetBrainsMono-ExtraBold": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-ExtraBold.ttf"),
+};
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
@@ -12,18 +26,23 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
 	const colorScheme = useColorScheme();
 	const { data: session, isPending } = authClient.useSession();
+	const [fontsLoaded, fontError] = useFonts(fontMap);
 
 	// Until the session resolves, register both trees. A Google sign-in returns
 	// to the `/profile` deep link while the session is still being fetched, and
 	// an unregistered group would make that URL unresolvable. The splash covers
 	// this window; `profile` shows a spinner and then decides for itself.
-	const resolved = !isPending;
+	const resolved = !isPending && fontsLoaded;
 
 	useEffect(() => {
-		if (resolved) {
-			SplashScreen.hide();
+		if (resolved || fontError) {
+			SplashScreen.hideAsync();
 		}
-	}, [resolved]);
+	}, [fontError, resolved]);
+
+	if (fontError) {
+		throw fontError;
+	}
 
 	return (
 		<ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>

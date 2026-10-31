@@ -5,7 +5,7 @@ import { Platform, Pressable } from "react-native";
 
 const buttonVariants = cva(
 	cn(
-		"group shrink-0 flex-row items-center justify-center gap-2 rounded-md shadow-none",
+		"group shrink-0 flex-row items-center justify-center gap-2 rounded-md shadow-none rounded-none opacity-100 w-full gap-3 px-4",
 		Platform.select({
 			web: "focus-visible:border-ring focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 whitespace-nowrap outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
 		}),
@@ -35,11 +35,14 @@ const buttonVariants = cva(
 					"active:bg-accent dark:active:bg-accent/50",
 					Platform.select({ web: "hover:bg-accent dark:hover:bg-accent/50" }),
 				),
-				link: "",
+				link: cn(
+					"underline",
+					Platform.select({ web: "hover:bg-accent dark:hover:bg-accent/50" }),
+				),
 			},
 			size: {
 				default: cn(
-					"h-14 px-4 py-2 sm:h-9",
+					"h-14 px-4 py-2 sm:h-14",
 					Platform.select({ web: "has-[>svg]:px-3" }),
 				),
 				sm: cn(

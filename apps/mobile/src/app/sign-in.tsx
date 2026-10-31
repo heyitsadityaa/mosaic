@@ -146,7 +146,7 @@ export default function SignInScreen() {
 						<Button
 							accessibilityLabel={busy ? "Signing in" : "Continue with Google"}
 							aria-busy={busy}
-							className="h-14 w-full gap-3 rounded-none px-4 opacity-100 sm:h-14"
+							className="w-full gap-3 px-4"
 							disabled={busy}
 							onPress={handleSignIn}
 						>
