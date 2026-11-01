@@ -6,8 +6,8 @@ import { ThemedView } from "@/components/themed-view";
 export default function HabitsScreen() {
 	return (
 		<ThemedView>
-			<SafeAreaView>
-				<ThemedText>Hello World!</ThemedText>
+			<SafeAreaView className="flex items-center justify-center h-full w-full">
+				<ThemedText className="">Coming Soon!</ThemedText>
 			</SafeAreaView>
 		</ThemedView>
 	);
