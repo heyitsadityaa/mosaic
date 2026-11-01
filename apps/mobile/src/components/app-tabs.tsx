@@ -60,8 +60,8 @@ function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 								adjustsFontSizeToFit={false}
 								className={`text-center text-[11px] leading-[13px] tracking-[1px] transition duration-300 ease-in-out ${
 									focused
-										? "font-inter-bold text-foreground"
-										: "font-inter-medium text-muted-foreground"
+										? "font-inter font-bold text-foreground"
+										: "font-inter font-medium text-muted-foreground"
 								}`}
 							>
 								{label}
