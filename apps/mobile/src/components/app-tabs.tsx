@@ -17,7 +17,7 @@ function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 			className="border-border bg-background border-t px-6 pt-[14px]"
 			style={{ paddingBottom: Math.max(insets.bottom, 8) }}
 		>
-			<View className="h-8 flex-row gap-2">
+			<View className="h-8 flex-row items-center justify-between gap-2 px-4">
 				{state.routes.map((route, index) => {
 					const focused = state.index === index;
 					const label =
@@ -39,12 +39,13 @@ function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 
 					return (
 						<Pressable
+							// variant="ghost"
 							accessibilityLabel={accessibilityLabel}
+							key={route.key}
 							accessibilityRole="tab"
 							accessibilityState={{ selected: focused }}
-							key={route.key}
 							onPress={handlePress}
-							className="flex-1 items-center gap-2 active:opacity-65"
+							className="items-center gap-2 active:opacity-65"
 						>
 							<View
 								className={`h-2 w-2 border ${
@@ -57,7 +58,7 @@ function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 								allowFontScaling={false}
 								numberOfLines={1}
 								adjustsFontSizeToFit={false}
-								className={`text-center text-[11px] leading-[13.2px] tracking-[1.1px] ${
+								className={`text-center text-[11px] leading-[13px] tracking-[1px] transition duration-300 ease-in-out ${
 									focused
 										? "font-inter-bold text-foreground"
 										: "font-inter-medium text-muted-foreground"
