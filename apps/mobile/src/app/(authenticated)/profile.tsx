@@ -1,6 +1,6 @@
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Appearance, View } from "react-native";
+import { ActivityIndicator, Appearance } from "react-native";
 import {
 	SafeAreaView,
 	useSafeAreaInsets,
@@ -67,24 +67,24 @@ export default function ProfileScreen() {
 			<StatusBar />
 
 			<SafeAreaView>
-				<View className="gap-4 py-8">
-					<UserAvatar />
+				<ThemedView className="gap-4 py-8">
+					<UserAvatar variant="outline" size="lg" />
 
-					<View className="gap-y-1">
+					<ThemedView className="gap-y-1">
 						<Text className="font-inter-bold text-3xl -tracking-[0.48] font-bold leading-[30px]">
 							{user.name}
 						</Text>
 						<Text className="font-inter-medium font-normal text-[15px] -tracking-[0.48] leading-[22px] text-[#6b6b6b]">
 							{user.email}
 						</Text>
-					</View>
-				</View>
+					</ThemedView>
+				</ThemedView>
 
 				<Separator className="mb-3" />
 
-				<View className="gap-4">
-					<View className="gap-4">
-						<View className="flex-row justify-between items-center">
+				<ThemedView className="gap-4">
+					<ThemedView className="gap-4">
+						<ThemedView className="flex-row justify-between items-center">
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								PROVIDER
 							</Text>
@@ -92,33 +92,33 @@ export default function ProfileScreen() {
 							<Text className="font-inter-semibold font-semibold leading-5">
 								Google
 							</Text>
-						</View>
+						</ThemedView>
 
 						<Separator />
 
-						<View className="flex-row justify-between items-center">
+						<ThemedView className="flex-row justify-between items-center">
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								TIMEZONE
 							</Text>
 							<Text className="font-inter-semibold font-semibold leading-5">
 								Asia/Kolkata
 							</Text>
-						</View>
+						</ThemedView>
 
 						<Separator />
 
-						<View className="flex-row justify-between items-center">
+						<ThemedView className="flex-row justify-between items-center">
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								WEEK START
 							</Text>
 							<Text className="font-inter-semibold font-semibold leading-5">
 								Monday
 							</Text>
-						</View>
+						</ThemedView>
 
 						<Separator />
 
-						<View className="flex-row justify-between items-center">
+						<ThemedView className="flex-row justify-between items-center">
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								APPEARANCE
 							</Text>
@@ -139,18 +139,18 @@ export default function ProfileScreen() {
 									</TabsTrigger>
 								</TabsList>
 							</Tabs>
-						</View>
+						</ThemedView>
 
 						<Separator />
 
-						<View className="flex-row justify-between items-center">
+						<ThemedView className="flex-row justify-between items-center">
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								HABITS
 							</Text>
 							<Text className="font-inter-semibold font-semibold leading-5">
 								3
 							</Text>
-						</View>
+						</ThemedView>
 
 						<Separator />
 
@@ -158,7 +158,7 @@ export default function ProfileScreen() {
 							Appearance is editable. Timezone changes and more providers come
 							later.
 						</Text>
-					</View>
+					</ThemedView>
 
 					<Button
 						variant="outline"
@@ -169,7 +169,7 @@ export default function ProfileScreen() {
 						{isSigningOut ? <ActivityIndicator /> : <Text>Sign out</Text>}
 					</Button>
 					{error ? <Text className="text-destructive">{error}</Text> : null}
-				</View>
+				</ThemedView>
 			</SafeAreaView>
 		</ThemedView>
 	);
