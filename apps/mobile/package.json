@@ -5,6 +5,7 @@
   "dependencies": {
     "@better-auth/expo": "^1.7.5",
     "@expo/ui": "~57.0.20",
+    "@expo/vector-icons": "^15.1.1",
     "@mosaic/auth": "workspace:*",
     "@rn-primitives/avatar": "^1.5.2",
     "@rn-primitives/portal": "^1.5.3",
