@@ -1,16 +1,33 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import {
+	HeatmapCalendar,
+	type HeatmapDatum,
+} from "@/components/heatmap-calendar";
 import { ThemedView } from "@/components/themed-view";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
 import { useColorScheme } from "@/hooks/use-color-scheme.web";
 import AntDesign from "@expo/vector-icons/AntDesign";
+import { useMemo } from "react";
 import { ScrollView } from "react-native";
 
 export default function HabitsScreen() {
 	const colorScheme = useColorScheme();
+
+	const activityData = useMemo<HeatmapDatum[]>(() => {
+		const today = new Date();
+		return Array.from({ length: 180 }, (_, index) => {
+			const date = new Date(today);
+			date.setDate(today.getDate() - index);
+			return {
+				date,
+				value: (index * 7 + date.getDate()) % 12,
+			};
+		});
+	}, []);
 
 	function formattedDate() {
 		const today = new Date().toDateString();
@@ -52,9 +69,30 @@ export default function HabitsScreen() {
 					</Text>
 
 					<Card className="mt-6 h-[164px]">
-						<Text className="font-inter font-semibold text-[15px] leading-[18px]">
-							Deep Work
-						</Text>
+						<CardHeader>
+							<Text className="font-inter font-semibold text-[15px] leading-[18px]">
+								Deep Work
+							</Text>
+						</CardHeader>
+						<CardContent>
+							<HeatmapCalendar
+								title=""
+								data={activityData}
+								levelClassNames={[
+									"bg-foreground",
+									"bg-chart-1",
+									"bg-chart-2",
+									"bg-chart-3",
+									"bg-primary",
+								]}
+								rangeDays={110}
+								cellSize={10}
+								cellGap={2}
+								legend={false}
+								axisLabels={false}
+								className="w-full bg-transparent p-0 gap-0"
+							/>
+						</CardContent>
 					</Card>
 					<Card className="mt-6 h-[164px]">
 						<Text className="font-inter font-semibold text-[15px] leading-[18px]">
