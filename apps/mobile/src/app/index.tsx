@@ -56,7 +56,7 @@ function MiniMark() {
 	);
 }
 
-export default function SignInScreen() {
+export default function AuthScreen() {
 	const insets = useSafeAreaInsets();
 	const scheme = useColorScheme();
 	const isDark = scheme === "dark";
@@ -84,7 +84,7 @@ export default function SignInScreen() {
 	// follows a successful Google sign-in.
 	useEffect(() => {
 		if (session) {
-			router.replace("/profile");
+			router.replace("/habits");
 		}
 	}, [session]);
 
@@ -108,7 +108,7 @@ export default function SignInScreen() {
 
 	return (
 		<View className="flex-1 bg-background">
-			<StatusBar style={isDark ? "light" : "dark"} />
+			<StatusBar style="auto" />
 
 			<ScrollView
 				className="flex-1"
@@ -146,7 +146,7 @@ export default function SignInScreen() {
 						<Button
 							accessibilityLabel={busy ? "Signing in" : "Continue with Google"}
 							aria-busy={busy}
-							className="h-14 w-full gap-3 rounded-none px-4 opacity-100 sm:h-14"
+							className="w-full gap-3 px-4"
 							disabled={busy}
 							onPress={handleSignIn}
 						>
