@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TAB_LABELS = {
-	index: "HABITS",
+	habits: "HABITS",
 	analytics: "ANALYTICS",
 	profile: "PROFILE",
 } as const;
@@ -80,7 +80,7 @@ export default function AppTabs() {
 			tabBar={(props) => <AppTabBar {...props} />}
 			screenOptions={{ headerShown: false }}
 		>
-			<Tabs.Screen name="index" />
+			<Tabs.Screen name="habits" />
 			<Tabs.Screen name="analytics" />
 			<Tabs.Screen name="profile" />
 		</Tabs>

@@ -159,6 +159,13 @@ function addDays(d: Date, days: number) {
 	return x;
 }
 
+function _toDateKey(date: Date): string {
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const day = String(date.getDate()).padStart(2, "0");
+	return `${year}-${month}-${day}`;
+}
+
 function toKey(d: Date) {
 	// Using UTC ISO date key keeps things stable for demos.
 	// If you want strict local timezone day mapping, swap this to local YYYY-MM-DD generation.
@@ -544,7 +551,10 @@ export function HeatmapCalendar({
 			>
 				<View className={cn("shrink-0", axisCfg.className)}>
 					{showAxis && showMonths ? (
-						<View className="flex-row items-end" style={{ paddingLeft: weekdayLabelWidth }}>
+						<View
+							className="flex-row items-end"
+							style={{ paddingLeft: weekdayLabelWidth }}
+						>
 							<View
 								className="relative"
 								style={{
@@ -556,7 +566,10 @@ export function HeatmapCalendar({
 									<Text
 										key={month.colIndex}
 										className="absolute text-xs text-muted-foreground"
-										style={{ left: month.colIndex * (cellSize + cellGap), top: 0 }}
+										style={{
+											left: month.colIndex * (cellSize + cellGap),
+											top: 0,
+										}}
 									>
 										{month.text}
 									</Text>

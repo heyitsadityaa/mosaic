@@ -49,10 +49,10 @@ export default function RootLayout() {
 		<ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
 			<Stack screenOptions={{ headerShown: false }}>
 				<Stack.Protected guard={!resolved || !session}>
-					<Stack.Screen name="sign-in" />
+					<Stack.Screen name="index" />
 				</Stack.Protected>
 				<Stack.Protected guard={!resolved || Boolean(session)}>
-					<Stack.Screen name="(authenticated)" />
+					<Stack.Screen name="/habits" />
 				</Stack.Protected>
 			</Stack>
 			<PortalHost />
