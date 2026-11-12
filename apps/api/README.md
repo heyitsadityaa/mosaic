@@ -44,6 +44,19 @@ $ pnpm run start:dev
 $ pnpm run start:prod
 ```
 
+## API documentation
+
+With the API running, the OpenAPI document is available at:
+
+- Swagger UI: `http://localhost:3000/api/docs`
+- OpenAPI JSON: `http://localhost:3000/api/docs/json`
+- OpenAPI YAML: `http://localhost:3000/api/docs/yaml`
+
+All `/api/v1` routes except `/api/v1/health` require a Better Auth session
+cookie. Sign in through `/api/auth` first; when the docs are opened from the
+API origin, the browser sends the cookie automatically. The `/api/auth/*`
+routes are owned by Better Auth and intentionally excluded from the document.
+
 ## Run tests
 
 ```bash

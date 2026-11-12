@@ -1,6 +1,7 @@
 import { ValidationPipe, VersioningType } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
+import { setupOpenApi } from "./openapi.js";
 
 /**
  * Origins allowed to make credentialed cross-origin requests.
@@ -34,6 +35,7 @@ async function bootstrap() {
 		origin: corsOrigins,
 		credentials: true,
 	});
+	setupOpenApi(app);
 	await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();
