@@ -27,7 +27,10 @@ import { ErrorResponseDto } from "../../common/dto/error-response.dto.js";
 import type { SessionUser } from "../../common/session.js";
 import { CreateHabitDto } from "./dto/create-habit.dto.js";
 import { HabitResponseDto } from "./dto/habit-response.dto.js";
-import { HeatmapCellDto } from "./dto/heatmap-cell.dto.js";
+import {
+	HeatmapCellDto,
+	heatmapResponseExample,
+} from "./dto/heatmap-cell.dto.js";
 import { HeatmapQueryDto } from "./dto/heatmap-query.dto.js";
 import { UpdateHabitDto } from "./dto/update-habit.dto.js";
 import { HabitsService } from "./habits.service.js";
@@ -60,7 +63,12 @@ export class HabitsController {
 	@Get(":habitId/heatmap")
 	@ApiOperation({ summary: "Get a habit heatmap" })
 	@ApiParam({ name: "habitId", format: "uuid", description: "Habit id." })
-	@ApiOkResponse({ type: [HeatmapCellDto] })
+	@ApiOkResponse({
+		type: [HeatmapCellDto],
+		description:
+			"Heatmap cells for the requested window. Days with multiple sessions are summed into one cell.",
+		example: heatmapResponseExample,
+	})
 	@ApiBadRequestResponse({ type: ErrorResponseDto })
 	@ApiNotFoundResponse({ type: ErrorResponseDto })
 	getHeatmap(

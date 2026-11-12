@@ -1,5 +1,9 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { HabitOption, HabitValueType } from "./create-habit.dto.js";
+import {
+	HabitOption,
+	HabitValueType,
+	habitOptionsExample,
+} from "./create-habit.dto.js";
 
 export class HabitResponseDto {
 	@ApiProperty({ format: "uuid" })
@@ -21,7 +25,11 @@ export class HabitResponseDto {
 	})
 	valueType!: HabitValueType;
 
-	@ApiProperty({ type: [HabitOption], nullable: true })
+	@ApiProperty({
+		type: [HabitOption],
+		nullable: true,
+		example: habitOptionsExample,
+	})
 	options!: HabitOption[] | null;
 
 	@ApiProperty({ type: String, nullable: true, example: "#4F46E5" })

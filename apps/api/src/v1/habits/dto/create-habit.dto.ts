@@ -19,16 +19,24 @@ export enum HabitValueType {
 }
 
 export class HabitOption {
-	@ApiProperty({ example: "deep-work", description: "Stable option id." })
+	@ApiProperty({ example: "option-1", description: "Stable option id." })
 	@IsString()
 	@IsNotEmpty()
 	id!: string;
 
-	@ApiProperty({ example: "Deep work", description: "Human-readable label." })
+	@ApiProperty({ example: "Option 1", description: "Human-readable label." })
 	@IsString()
 	@IsNotEmpty()
 	label!: string;
 }
+
+/** Four-option example shared by the OpenAPI request and response schemas. */
+export const habitOptionsExample: HabitOption[] = [
+	{ id: "option-1", label: "Option 1" },
+	{ id: "option-2", label: "Option 2" },
+	{ id: "option-3", label: "Option 3" },
+	{ id: "option-4", label: "Option 4" },
+];
 
 export class CreateHabitDto {
 	@ApiProperty({ example: "Morning run", description: "Habit name." })
@@ -47,6 +55,7 @@ export class CreateHabitDto {
 
 	@ApiPropertyOptional({
 		type: [HabitOption],
+		example: habitOptionsExample,
 		description: "Options for an options habit.",
 	})
 	@IsOptional()
