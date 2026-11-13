@@ -13,6 +13,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
 import { authClient } from "@/lib/auth";
+import { queryClient } from "@/lib/query-client";
 import { StatusBar } from "expo-status-bar";
 
 export default function ProfileScreen() {
@@ -34,7 +35,7 @@ export default function ProfileScreen() {
 	}
 
 	if (!session) {
-		return <Redirect href="/sign-in" />;
+		return <Redirect href={"/"} />;
 	}
 
 	const { user } = session;
@@ -44,6 +45,8 @@ export default function ProfileScreen() {
 		setError(null);
 		try {
 			await authClient.signOut();
+			// Clear the cache when the user signs out, so one account never sees another's habits
+			queryClient.clear();
 		} catch (cause) {
 			setError(cause instanceof Error ? cause.message : "Unable to sign out");
 			setIsSigningOut(false);

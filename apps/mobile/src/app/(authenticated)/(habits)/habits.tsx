@@ -10,9 +10,11 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
 import { useColorScheme } from "@/hooks/use-color-scheme.web";
+import { useListActiveHabit } from "@/hooks/useListActiveHabit";
+import { getErrorMessage } from "@/services/api/client";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useMemo } from "react";
-import { ScrollView } from "react-native";
+import { ActivityIndicator, FlatList, ScrollView } from "react-native";
 
 export default function HabitsScreen() {
 	const colorScheme = useColorScheme();
@@ -28,6 +30,12 @@ export default function HabitsScreen() {
 			};
 		});
 	}, []);
+
+	const { data: habits, isPending, isError, error } = useListActiveHabit();
+
+	if (isPending) return <ActivityIndicator />;
+	if (isError) return <Text>{getErrorMessage(error)}</Text>;
+	if (!habits.length) return <Text>No habits yet.</Text>;
 
 	function formattedDate() {
 		const today = new Date().toDateString();
@@ -67,6 +75,12 @@ export default function HabitsScreen() {
 					<Text className="text-[#6b6b6b] text-xs font-semibold font-inter-semibold tracking-widest leading-[14px]">
 						3 HABITS
 					</Text>
+
+					<FlatList
+						data={habits}
+						keyExtractor={(habit) => habit.id}
+						renderItem={({ item }) => <Text>{item.name}</Text>}
+					/>
 
 					<Card className="mt-6 h-[164px]">
 						<CardHeader>

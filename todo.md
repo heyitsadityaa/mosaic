@@ -55,3 +55,7 @@
 - [ ] Clean up `apps/mobile/src/app/(authenticated)` and `apps/mobile/src/components`: migrate the remaining screens from `ThemedText`/`ThemedView` and legacy `Colors` to the NativeWind theme tokens; remove stale or unused routes/components and delete starter/demo components that are no longer required (e.g., `animated-icon*`, `hint-row`, `web-badge`, `external-link`, `ui/collapsible`), while keeping shared UI that is still used. Also remove `components.json` if the shadcn CLI is not part of the workflow.
 
 ## In `@package/mobile-ui`
+
+## In `@package/api-types`
+
+- [ ] Create and Setup this package for types sharing between the packages and apps.
