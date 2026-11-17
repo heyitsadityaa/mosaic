@@ -50,7 +50,7 @@ export type Heatmap = HeatmapCell[];
 
 export const createHabit = async (input: CreateHabitInput): Promise<Habit> => {
 	const { data } = await apiClient.post<Habit>("/habits", input);
-	return data; // figure out how error handling is being done?
+	return data;
 };
 
 export const listAllActiveHabits = async (
@@ -88,6 +88,5 @@ export const updateHabit = async (
 };
 
 export const archiveHabit = async (habitId: string): Promise<void> => {
-	// This function turns isAchieved: true in Habit Schema Table by making api request to the backend, and does not delete the habit.
 	await apiClient.delete(`/habits/${habitId}`);
 };
