@@ -902,6 +902,44 @@ shows 05 immediately; there is no modal timer screen.
 - Dark inversions: ring avatar inner inverts; rows/lines invert; sign-out
   border chalk.
 
+### 3.12 Offline states — [DONE]
+
+- Boards: `09 Offline · Light` bg #FFFFFF · `09 Offline · Dark` bg #000000
+  (cold start, blocking); `10 Offline · Light` bg #FFFFFF · `10 Offline · Dark`
+  bg #000000 (in-app strip over the Habits dashboard).
+- **09 — opened offline.** No tab bar: there is no persisted cache on cold
+  start, so a dashboard would be dishonest. Structure: status bar → Brand row
+  (mini mark + wordmark, padding 8px 24px 0) → centered block (page padding 24,
+  width 342): `You're offline` 30/700 lh36 tracking −0.02em; body `MOSAIC
+  can't reach the server. Check your connection and try again.` 15/400 lh22
+  muted max-width 300 margin-top 12; `TRY AGAIN` sharp filled 342×56 11/700
+  tracking 0.1em margin-top 32; caption `Your habits are safe. Focus sessions
+  can't be saved until you're back online.` 12/400 lh16 muted max-width 300
+  margin-top 16 → home indicator. No illustration, network icon, scrim, or new
+  color.
+- **10 — connection lost while using the app.** Base: `03 Habits` with cached
+  content kept. Persistent strip directly under the status bar: 390×36, ground
+  fill, 1px bottom rule `--color-line-light` [dark: `--color-line-dark`];
+  padding 0 24; left 6×6 outlined square + `OFFLINE · SAVED DATA` 11/700 caps
+  tracking 0.1em; right `RETRY` 10/700 caps tracking 0.1em underlined. Content
+  shifts down 40px; tab bar and home indicator stay pinned. No scrim, modal,
+  skeleton, or toast for the state itself. Same strip on Habit detail,
+  Analytics, and Profile; hidden behind dialogs/sheets and absent in Fullscreen.
+- Behavior:
+  - Reads: cached content stays visible; retry refetches active queries. The
+    strip disappears only after a successful refetch, not merely when the
+    network returns.
+  - Writes: fail with a monochrome message, e.g. `CAN'T SAVE WHILE OFFLINE`.
+    No auto-sync queue and no success promise.
+  - Timer: starts and runs locally offline. On end, the save fails; reuse the
+    existing failure banner with `RETRY`, keep the duration, keep the duplicate
+    warning.
+  - New habit / edit / archive / sign out: the request fails; dialogs stay open.
+  - Fullscreen: no strip; append `· OFFLINE` to `STARTED 9:41` in the same
+    11/400 muted style, or rely on the save-failure banner.
+- Dark inversions: ground #000000, chalk text and square, `--color-muted-dark`
+  #9B9B9B, strip rule #1F1F1F, button chalk with ink label.
+
 ### 3.13 Component spec board — [TODO, optional]
 
 - 720px-wide board documenting:
@@ -962,6 +1000,8 @@ file is the source of truth for specs and status only.
 | 06 Timer Fullscreen | 06 Timer Fullscreen · Light + Dark — 844×390 | DONE |
 | 07 Analytics | 07 Analytics · Light + Dark | DONE |
 | 08 Profile | 08 Profile · Light + Dark | DONE |
+| 09 Offline (cold start) | 09 Offline · Light + Dark | DONE |
+| 10 Offline (in-app) | 10 Offline · Light + Dark | DONE |
 | Component spec board | 720px-wide board | TODO (optional) |
 
 Build order:
@@ -971,7 +1011,8 @@ Build order:
 3. 04 Habit detail + 04A Today edit dialog + 04B Habit settings dialog.
 4. 05 Minimized PiP + 06 Fullscreen landscape.
 5. 07 Analytics + 08 Profile.
-6. Component spec board (optional).
+6. 09 Offline cold start + 10 Offline in-app strip.
+7. Component spec board (optional).
 
 ---
 
@@ -1008,6 +1049,10 @@ PROVIDER · Google · TIMEZONE · Asia/Kolkata · WEEK STARTS · Monday ·
 APPEARANCE · LIGHT · DARK · SYSTEM ·
 Appearance is editable. Timezone changes and more providers come later. ·
 SIGN OUT · NO DATA FOR THIS PERIOD · LOG A SESSION.
+
+You're offline · MOSAIC can't reach the server. Check your connection and try
+again. · TRY AGAIN · Your habits are safe. Focus sessions can't be saved until
+you're back online. · OFFLINE · SAVED DATA · CAN'T SAVE WHILE OFFLINE.
 
 No `4H GOAL`, no `CELLS`, no `STOPWATCH`, no `CURRENT SESSION` aggregate.
 
