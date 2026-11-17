@@ -55,7 +55,7 @@ export default function RootLayout() {
 						<Stack.Screen name="index" />
 					</Stack.Protected>
 					<Stack.Protected guard={!resolved || Boolean(session)}>
-						<Stack.Screen name="/habits" />
+						<Stack.Screen name="(authenticated)" />
 					</Stack.Protected>
 				</Stack>
 				<PortalHost />
