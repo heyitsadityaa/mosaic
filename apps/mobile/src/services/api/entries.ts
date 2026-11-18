@@ -1,19 +1,52 @@
 import { apiClient } from "./client";
 
-export const createEntries = async (habitId: string) => {
-	const { data } = await apiClient.post(`/entries/${habitId}`);
+export type CreateEntryInput = {
+	durationSecs: number;
+};
+
+export type Entry = {
+	id: string;
+	habitId: string;
+	happenedAt: string;
+	entryDate: string;
+	durationSecs: number | null;
+	createdAt: string;
+	updatedAt: string;
+};
+
+export type UpdateEntryInput = {
+	durationSecs: number;
+};
+
+export const createEntry = async (
+	habitId: string,
+	input: CreateEntryInput,
+): Promise<Entry> => {
+	const { data } = await apiClient.post<Entry>(`/entries/${habitId}`, input);
 	return data;
 };
 
-export const getEntries = async (habitId: string) => {
-	const { data } = await apiClient.get(`/entries/${habitId}`);
+export const listEntries = async (
+	habitId: string,
+	signal?: AbortSignal,
+): Promise<Entry[]> => {
+	const { data } = await apiClient.get<Entry[]>(`/entries/${habitId}`, {
+		signal,
+	});
 	return data;
 };
 
-export const updateEntries = async (habitId: string, entryId: string) => {
-	await apiClient.patch(`/entries/${habitId}/${entryId}`);
+export const updateEntry = async (
+	habitId: string,
+	entryId: string,
+	input: UpdateEntryInput,
+): Promise<void> => {
+	await apiClient.patch<void>(`/entries/${habitId}/${entryId}`, input);
 };
 
-export const deleteEntries = async (habitId: string, entryId: string) => {
+export const deleteEntry = async (
+	habitId: string,
+	entryId: string,
+): Promise<void> => {
 	await apiClient.delete(`/entries/${habitId}/${entryId}`);
 };
