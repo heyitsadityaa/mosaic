@@ -2,7 +2,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ThemedView } from "@/components/themed-view";
 import { Text } from "@/components/ui/text";
-import { useListActiveHabit } from "@/hooks/useListActiveHabit";
+import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
 import { getErrorMessage } from "@/services/api/client";
 import { ActivityIndicator, FlatList } from "react-native";
 

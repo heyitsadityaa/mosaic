@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
 import { useColorScheme } from "@/hooks/use-color-scheme.web";
-import { useListActiveHabit } from "@/hooks/useListActiveHabit";
+import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
 import { getErrorMessage } from "@/services/api/client";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { ActivityIndicator, ScrollView } from "react-native";

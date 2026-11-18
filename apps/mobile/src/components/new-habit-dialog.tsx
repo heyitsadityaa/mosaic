@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Text } from "@/components/ui/text";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useCreateHabit } from "@/hooks/useCreateHabit";
+import { useCreateHabit } from "@/hooks/habit/useCreateHabit";
 import { cn } from "@/lib/utils";
 import type { ApiError } from "@/services/api/client";
 import { useEffect, useRef, useState, type ReactElement } from "react";

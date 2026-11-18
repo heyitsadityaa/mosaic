@@ -1,5 +1,5 @@
-import { useArchiveHabit } from "@/hooks/useArchiveHabit";
-import { useUpdateHabit } from "@/hooks/useUpdateHabit";
+import { useArchiveHabit } from "@/hooks/habit/useArchiveHabit";
+import { useUpdateHabit } from "@/hooks/habit/useUpdateHabit";
 import { cn } from "@/lib/utils";
 import type { ApiError } from "@/services/api/client";
 import type { Habit } from "@/services/api/habits";

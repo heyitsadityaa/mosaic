@@ -1,6 +1,6 @@
 import { Text } from "@/components/ui/text";
-import { useGetHabit } from "@/hooks/useGetHabit";
-import { useGetHeatmapHabit } from "@/hooks/useGetHeatmapHabit";
+import { useGetHabit } from "@/hooks/habit/useGetHabit";
+import { useGetHeatmapHabit } from "@/hooks/habit/useGetHeatmapHabit";
 import { getErrorMessage } from "@/services/api/client";
 import { useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
