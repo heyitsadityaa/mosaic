@@ -166,7 +166,7 @@ export function NewHabitDialog({ trigger }: NewHabitDialogProps) {
 						</Text>
 					</View>
 
-					<Text className="mt-[7px] font-sans text-[12px] leading-[18px] text-muted-foreground">
+					<Text className="mt-[7px] font-inter text-[12px] leading-[18px] text-muted-foreground">
 						Tracking type can&apos;t be changed after creation.
 					</Text>
 
