@@ -3,7 +3,7 @@ import { getErrorMessage } from "@/services/api/client";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
-import { Ellipse } from "./ellipse";
+import { HabitSettingsDialog } from "./habit-settings-dialog";
 import { HeatmapCalendar, type HeatmapDatum } from "./heatmap-calendar";
 import { PlayPauseButton } from "./play-pause-button";
 import { Card, CardContent, CardHeader } from "./ui/card";
@@ -42,11 +42,8 @@ export function AllActiveHabit() {
 								{habit.name}
 							</Text>
 
-							<Ellipse habit={habit} />
+							<HabitSettingsDialog variant="secondary" habit={habit} />
 						</CardHeader>
-						{/* <CardDescription>
-							<Text>12D Streaks</Text>
-						</CardDescription> */}
 						<CardContent>
 							<View className="flex-row items-end gap-3">
 								<View className="min-w-0 flex-1">

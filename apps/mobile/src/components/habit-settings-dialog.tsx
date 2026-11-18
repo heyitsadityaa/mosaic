@@ -37,7 +37,23 @@ function isDuplicateHabitError(error: ApiError) {
 	);
 }
 
-export function Ellipse({ habit }: { habit: Habit }) {
+export function HabitSettingsDialog({
+	habit,
+	variant,
+	onArchived,
+}: {
+	habit: Habit;
+	variant:
+		| "secondary"
+		| "link"
+		| "default"
+		| "destructive"
+		| "outline"
+		| "ghost"
+		| null
+		| undefined;
+	onArchived?: () => void;
+}) {
 	const colorScheme = useColorScheme();
 	const isDark = colorScheme === "dark";
 	const [open, setOpen] = useState(false);
@@ -115,6 +131,7 @@ export function Ellipse({ habit }: { habit: Habit }) {
 		archiveHabit.mutate(habit.id, {
 			onSuccess: () => {
 				setOpen(false);
+				onArchived?.();
 			},
 		});
 	}
@@ -128,7 +145,7 @@ export function Ellipse({ habit }: { habit: Habit }) {
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogTrigger asChild>
-				<Button variant="secondary" size="icon" className="p-0 rounded-full">
+				<Button variant={variant} size="icon" className="p-0 rounded-full">
 					<Ionicons
 						name="ellipsis-vertical"
 						size={22}
