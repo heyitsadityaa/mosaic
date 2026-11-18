@@ -2,13 +2,14 @@ import { useListActiveHabit } from "@/hooks/useListActiveHabit";
 import { getErrorMessage } from "@/services/api/client";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ActivityIndicator, Pressable, useColorScheme } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Ellipse } from "./ellipse";
 import { HeatmapCalendar, type HeatmapDatum } from "./heatmap-calendar";
+import { PlayPauseButton } from "./play-pause-button";
 import { Card, CardContent, CardHeader } from "./ui/card";
 import { Text } from "./ui/text";
 
 export function AllActiveHabit() {
-	const colorScheme = useColorScheme();
 	const router = useRouter();
 	const activityData = useMemo<HeatmapDatum[]>(() => {
 		const today = new Date();
@@ -21,7 +22,6 @@ export function AllActiveHabit() {
 			};
 		});
 	}, []);
-	const isDark = colorScheme === "dark";
 	const { data: habits, isPending, isError, error } = useListActiveHabit();
 	if (isPending) return <ActivityIndicator />;
 	if (isError) return <Text>{getErrorMessage(error)}</Text>;
@@ -36,30 +36,42 @@ export function AllActiveHabit() {
 						router.push({ pathname: "/habits/[id]", params: { id: habit.id } })
 					}
 				>
-					<Card className="mt-6 h-[164px]">
-						<CardHeader>
+					<Card className="mt-6">
+						<CardHeader className="flex-row items-center justify-between">
 							<Text className="font-inter font-semibold text-[15px] leading-[18px]">
 								{habit.name}
 							</Text>
+
+							<Ellipse habit={habit} />
 						</CardHeader>
+						{/* <CardDescription>
+							<Text>12D Streaks</Text>
+						</CardDescription> */}
 						<CardContent>
-							<HeatmapCalendar
-								title=""
-								data={activityData}
-								levelClassNames={[
-									"bg-secondary",
-									"bg-chart-1",
-									"bg-chart-2",
-									"bg-chart-3",
-									"bg-primary",
-								]}
-								rangeDays={110}
-								cellSize={10}
-								cellGap={2}
-								legend={false}
-								axisLabels={false}
-								className="w-full bg-transparent p-0 gap-0"
-							/>
+							<View className="flex-row items-end gap-3">
+								<View className="min-w-0 flex-1">
+									<HeatmapCalendar
+										title=""
+										data={activityData}
+										levelClassNames={[
+											"bg-secondary",
+											"bg-chart-1",
+											"bg-chart-2",
+											"bg-chart-3",
+											"bg-primary",
+										]}
+										rangeDays={110}
+										cellSize={10}
+										cellGap={2}
+										legend={false}
+										axisLabels={false}
+										className="w-full bg-transparent p-0 gap-0"
+									/>
+								</View>
+								<View className="shrink-0">
+									<PlayPauseButton />
+								</View>
+							</View>
 						</CardContent>
 					</Card>
 				</Pressable>
