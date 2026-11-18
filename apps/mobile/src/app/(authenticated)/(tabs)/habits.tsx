@@ -8,18 +8,13 @@ import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
 import { useColorScheme } from "@/hooks/use-color-scheme.web";
 import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
-import { getErrorMessage } from "@/services/api/client";
 import AntDesign from "@expo/vector-icons/AntDesign";
-import { ActivityIndicator, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 
 export default function HabitsScreen() {
 	const colorScheme = useColorScheme();
 
-	const { data: habits, isPending, isError, error } = useListActiveHabit();
-
-	if (isPending) return <ActivityIndicator />;
-	if (isError) return <Text>{getErrorMessage(error)}</Text>;
-	if (!habits.length) return <Text>No habits yet.</Text>;
+	const { data: habits } = useListActiveHabit();
 
 	function formattedDate() {
 		const today = new Date().toDateString();
@@ -31,7 +26,7 @@ export default function HabitsScreen() {
 		return `${day} · ${date} ${month}`;
 	}
 	return (
-		<ThemedView>
+		<ThemedView className="flex-1">
 			<ScrollView>
 				<SafeAreaView className="px-6 pt-6 w-full h-full">
 					<ThemedView className="flex-row items-center justify-between">
@@ -61,7 +56,7 @@ export default function HabitsScreen() {
 					</ThemedView>
 
 					<Text className="text-[#6b6b6b] text-xs font-semibold font-inter-semibold tracking-widest leading-[14px]">
-						3 HABITS
+						{habits?.length} {habits?.length === 1 ? "HABIT" : "HABITS"}
 					</Text>
 
 					<AllActiveHabit />

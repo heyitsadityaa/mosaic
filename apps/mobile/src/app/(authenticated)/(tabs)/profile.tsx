@@ -1,10 +1,7 @@
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Appearance } from "react-native";
-import {
-	SafeAreaView,
-	useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ThemedView } from "@/components/themed-view";
 import { Button } from "@/components/ui/button";
@@ -12,14 +9,15 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
+import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
 import { authClient } from "@/lib/auth";
 import { queryClient } from "@/lib/query-client";
 import { StatusBar } from "expo-status-bar";
 
 export default function ProfileScreen() {
-	const insets = useSafeAreaInsets();
 	const [themePreference, setThemePreference] = useState("system");
 	const { data: session, isPending } = authClient.useSession();
+	const { data: habits } = useListActiveHabit();
 	const [isSigningOut, setIsSigningOut] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -65,10 +63,9 @@ export default function ProfileScreen() {
 	}
 
 	return (
-		<ThemedView className="flex-1 px-6" style={{ paddingTop: insets.top }}>
+		<ThemedView className="flex-1">
 			<StatusBar />
-
-			<SafeAreaView>
+			<SafeAreaView className="px-6 pt-6 w-full h-full">
 				<ThemedView className="gap-4 py-8">
 					<UserAvatar variant="outline" size="lg" />
 
@@ -149,7 +146,10 @@ export default function ProfileScreen() {
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								HABITS
 							</Text>
-							<Text className="font-inter font-semibold leading-5">3</Text>
+							<Text className="font-inter font-semibold leading-5">
+								{" "}
+								{habits?.length ?? "—"}
+							</Text>
 						</ThemedView>
 
 						<Separator />
