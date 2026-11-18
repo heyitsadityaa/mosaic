@@ -470,10 +470,10 @@ ground-contrast.
 - Overflow glyph: three 4px dots vertical, 18px, ink/chalk.
 - Opens the Habit settings dialog (§3.7), which contains the name field and the
   archive action. There is no separate overflow menu.
-- `ARCHIVE HABIT` is a 342×52 sharp outlined destructive row; its confirmation
-  dialog uses the title `ARCHIVE DEEP WORK?`, body “History is kept, but the
-  habit disappears from your dashboard. Restore is not available in Phase 1.”
-  Actions: `CANCEL` outlined, `ARCHIVE` filled.
+- `ARCHIVE HABIT` is a 342×52 sharp outlined destructive row; tapping it
+  archives immediately — there is no confirmation step. The caption reads
+  “History is kept, but the habit disappears from your dashboard. Restore is
+  not available in Phase 1.”
 - Delete session confirmation: `DELETE THIS SESSION?` centered dialog with `CANCEL` /
   `DELETE SESSION`.
 
@@ -714,7 +714,7 @@ shows 05 immediately; there is no modal timer screen.
   3. Divider + `ARCHIVE HABIT` 302×52 sharp outlined destructive row (margin-top 16).
   4. Caption (padding 12px 20px 20px): `History is kept, but the habit disappears from your dashboard.
      Restore is not available in Phase 1.` 12/400 muted.
-  5. Confirmation dialog per §2.18: `ARCHIVE DEEP WORK?` + `CANCEL` / `ARCHIVE`.
+  5. No archive confirmation: tapping `ARCHIVE HABIT` archives immediately.
 - Data:
   - `PATCH /api/v1/habits/:id` `{ name }` → 204
   - `DELETE /api/v1/habits/:id` → 204 (soft archive)
@@ -1040,9 +1040,9 @@ locked. · ENDED 11:31 · ENDED 08:40 · SESSION UPDATED · SESSION DELETED ·
 DELETE SESSION · DELETE THIS SESSION? · NO SESSIONS TODAY · START A FOCUS
 SESSION.
 
-HABIT SETTINGS · SAVE · HABIT RENAMED · ARCHIVE HABIT · ARCHIVE DEEP WORK? ·
+HABIT SETTINGS · SAVE · HABIT RENAMED · ARCHIVE HABIT ·
 History is kept, but the habit disappears from your dashboard. Restore is not
-available in Phase 1. · CANCEL · ARCHIVE · THIS SESSION IS LOCKED. ONLY TODAY
+available in Phase 1. · THIS SESSION IS LOCKED. ONLY TODAY
 CAN BE EDITED.
 
 PROVIDER · Google · TIMEZONE · Asia/Kolkata · WEEK STARTS · Monday ·
