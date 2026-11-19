@@ -547,7 +547,10 @@ export function HeatmapCalendar({
 			<ScrollView
 				horizontal
 				showsHorizontalScrollIndicator={false}
-				contentContainerStyle={{ gap: 16 }}
+				contentContainerStyle={{
+					gap: 16,
+					flexDirection: placement === "bottom" ? "column" : "row",
+				}}
 			>
 				<View className={cn("shrink-0", axisCfg.className)}>
 					{showAxis && showMonths ? (
