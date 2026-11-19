@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useColorScheme } from "react-native";
 import { Button } from "./ui/button";
 
-export function PlayPauseButton() {
+export function PlayPauseButton({ size }: { size: 16 | 20 }) {
 	const colorScheme = useColorScheme();
 	const [toggle, setToggle] = useState<"Play" | "Pause">("Pause");
 
@@ -20,13 +20,13 @@ export function PlayPauseButton() {
 			{toggle === "Pause" ? (
 				<Fontisto
 					name="play"
-					size={16}
+					size={size}
 					color={colorScheme === "dark" ? "#000000" : "#ffffff"}
 				/>
 			) : (
 				<Fontisto
 					name="pause"
-					size={16}
+					size={size}
 					color={colorScheme === "dark" ? "#000000" : "#ffffff"}
 				/>
 			)}

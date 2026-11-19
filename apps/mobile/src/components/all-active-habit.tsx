@@ -66,7 +66,7 @@ export function AllActiveHabit() {
 									/>
 								</View>
 								<View className="shrink-0">
-									<PlayPauseButton />
+									<PlayPauseButton size={16} />
 								</View>
 							</View>
 						</CardContent>
