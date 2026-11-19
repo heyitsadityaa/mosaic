@@ -50,14 +50,15 @@ export function AllActiveHabit() {
 									<HeatmapCalendar
 										title=""
 										data={activityData}
+										scale="quantile"
 										levelClassNames={[
-											"bg-secondary",
+											"bg-heatmap-empty",
 											"bg-chart-1",
 											"bg-chart-2",
 											"bg-chart-3",
-											"bg-primary",
+											"bg-heatmap-strong",
 										]}
-										rangeDays={110}
+										rangeDays={90}
 										cellSize={10}
 										cellGap={2}
 										legend={false}
@@ -66,7 +67,7 @@ export function AllActiveHabit() {
 									/>
 								</View>
 								<View className="shrink-0">
-									<PlayPauseButton size={16} />
+									<PlayPauseButton size={10} />
 								</View>
 							</View>
 						</CardContent>
