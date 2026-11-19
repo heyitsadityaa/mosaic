@@ -36,6 +36,7 @@ export const listEntries = async (
 	return data;
 };
 
+// TODO: Remove this endpoint from backend and here this no need for the entries to be updated.
 export const updateEntry = async (
 	habitId: string,
 	entryId: string,
