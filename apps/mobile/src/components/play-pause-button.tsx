@@ -1,36 +1,31 @@
 import Fontisto from "@expo/vector-icons/Fontisto";
-import { useState } from "react";
 import { useColorScheme } from "react-native";
 import { Button } from "./ui/button";
 
-export function PlayPauseButton({ size }: { size: 10 | 14 }) {
+export function PlayPauseButton({
+	size,
+	isRunning,
+	onPress,
+}: {
+	size: 10 | 14;
+	isRunning: boolean;
+	onPress: () => void;
+}) {
 	const colorScheme = useColorScheme();
-	const [toggle, setToggle] = useState<"Play" | "Pause">("Pause");
-
-	const handleToggle = () => {
-		setToggle((current) => (current === "Pause" ? "Play" : "Pause"));
-	};
+	const iconColor = colorScheme === "dark" ? "#000000" : "#ffffff";
 
 	return (
 		<Button
 			size="icon"
-			className={`bg-foreground p-0 flex items-center justify-center rounded-full`}
+			className="bg-foreground p-0 flex items-center justify-center rounded-full"
 			style={{ width: size * 4, height: size * 4 }}
-			onPress={handleToggle}
+			onPress={onPress}
 		>
-			{toggle === "Pause" ? (
-				<Fontisto
-					name="play"
-					size={size * 1.2}
-					color={colorScheme === "dark" ? "#000000" : "#ffffff"}
-				/>
-			) : (
-				<Fontisto
-					name="pause"
-					size={size * 1.2}
-					color={colorScheme === "dark" ? "#000000" : "#ffffff"}
-				/>
-			)}
+			<Fontisto
+				name={isRunning ? "pause" : "play"}
+				size={size * 1.2}
+				color={iconColor}
+			/>
 		</Button>
 	);
 }
