@@ -1,20 +1,22 @@
+import AntDesign from "@expo/vector-icons/AntDesign";
+import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AllActiveHabit } from "@/components/all-active-habit";
 import { NewHabitDialog } from "@/components/new-habit-dialog";
 import { ThemedView } from "@/components/themed-view";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
-import { useColorScheme } from "@/hooks/use-color-scheme.web";
 import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
-import AntDesign from "@expo/vector-icons/AntDesign";
-import { ScrollView } from "react-native";
+import { useColorScheme } from "@/hooks/use-color-scheme.web";
+import { authClient } from "@/lib/auth";
 
 export default function HabitsScreen() {
 	const colorScheme = useColorScheme();
-
-	const { data: habits } = useListActiveHabit();
+	const { isPending: isSessionLoading } = authClient.useSession();
+	const { data: habits, isPending: isHabitsLoading } = useListActiveHabit();
 
 	function formattedDate() {
 		const today = new Date().toDateString();
@@ -25,6 +27,7 @@ export default function HabitsScreen() {
 
 		return `${day} · ${date} ${month}`;
 	}
+
 	return (
 		<ThemedView className="flex-1">
 			<ScrollView>
@@ -34,7 +37,11 @@ export default function HabitsScreen() {
 							{formattedDate()}
 						</Text>
 
-						<UserAvatar />
+						{isSessionLoading ? (
+							<Skeleton className="size-10 rounded-full" />
+						) : (
+							<UserAvatar />
+						)}
 					</ThemedView>
 
 					<ThemedView className="flex-row items-center justify-between mt-5">
@@ -55,9 +62,13 @@ export default function HabitsScreen() {
 						/>
 					</ThemedView>
 
-					<Text className="text-[#6b6b6b] text-xs font-semibold font-inter-semibold tracking-widest leading-[14px]">
-						{habits?.length} {habits?.length === 1 ? "HABIT" : "HABITS"}
-					</Text>
+					{isHabitsLoading ? (
+						<Skeleton className="h-[14px] w-20 rounded-sm mt-0.5" />
+					) : (
+						<Text className="text-[#6b6b6b] text-xs font-semibold font-inter-semibold tracking-widest leading-[14px]">
+							{habits?.length ?? 0} {habits?.length === 1 ? "HABIT" : "HABITS"}
+						</Text>
+					)}
 
 					<AllActiveHabit />
 				</SafeAreaView>

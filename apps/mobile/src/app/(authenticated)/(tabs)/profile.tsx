@@ -6,37 +6,28 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedView } from "@/components/themed-view";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
 import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
 import { authClient } from "@/lib/auth";
 import { queryClient } from "@/lib/query-client";
-import { StatusBar } from "expo-status-bar";
 
 export default function ProfileScreen() {
 	const [themePreference, setThemePreference] = useState("system");
-	const { data: session, isPending } = authClient.useSession();
-	const { data: habits } = useListActiveHabit();
+	const { data: session, isPending: isSessionLoading } =
+		authClient.useSession();
+	const { data: habits, isLoading: isHabitsLoading } = useListActiveHabit();
 	const [isSigningOut, setIsSigningOut] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	if (isPending) {
-		return (
-			<ThemedView>
-				<SafeAreaView className="h-full w-full flex items-center justify-center">
-					<StatusBar />
-					<ActivityIndicator />
-				</SafeAreaView>
-			</ThemedView>
-		);
-	}
-
-	if (!session) {
+	// Only redirect once session check finishes and confirms no user is logged in
+	if (!isSessionLoading && !session) {
 		return <Redirect href={"/"} />;
 	}
 
-	const { user } = session;
+	const user = session?.user;
 
 	async function handleSignOut() {
 		setIsSigningOut(true);
@@ -64,18 +55,32 @@ export default function ProfileScreen() {
 
 	return (
 		<ThemedView className="flex-1">
-			<StatusBar />
 			<SafeAreaView className="px-6 pt-6 w-full h-full">
 				<ThemedView className="gap-4 py-8">
-					<UserAvatar variant="outline" size="lg" />
+					{/* 1. User Avatar Skeleton */}
+					{isSessionLoading ? (
+						<Skeleton className="size-20 rounded-full" />
+					) : (
+						<UserAvatar variant="outline" size="lg" />
+					)}
 
+					{/* 2. User Name & Email Skeletons */}
 					<ThemedView className="gap-y-1">
-						<Text className="font-inter-bold text-3xl -tracking-[0.48] font-bold leading-[30px]">
-							{user.name}
-						</Text>
-						<Text className="font-inter font-medium text-[15px] -tracking-[0.48] leading-[22px] text-[#6b6b6b]">
-							{user.email}
-						</Text>
+						{isSessionLoading ? (
+							<>
+								<Skeleton className="h-[30px] w-48 rounded-md" />
+								<Skeleton className="h-[22px] w-60 rounded-md" />
+							</>
+						) : (
+							<>
+								<Text className="font-inter-bold text-3xl -tracking-[0.48] font-bold leading-[30px]">
+									{user?.name}
+								</Text>
+								<Text className="font-inter font-medium text-[15px] -tracking-[0.48] leading-[22px] text-[#6b6b6b]">
+									{user?.email}
+								</Text>
+							</>
+						)}
 					</ThemedView>
 				</ThemedView>
 
@@ -87,7 +92,6 @@ export default function ProfileScreen() {
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								PROVIDER
 							</Text>
-
 							<Text className="font-inter-semibold font-semibold leading-5">
 								Google
 							</Text>
@@ -117,6 +121,7 @@ export default function ProfileScreen() {
 
 						<Separator />
 
+						{/* Interactive immediately */}
 						<ThemedView className="flex-row justify-between items-center">
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								APPEARANCE
@@ -142,14 +147,18 @@ export default function ProfileScreen() {
 
 						<Separator />
 
+						{/* 3. Habits Length Skeleton (loads independently from session) */}
 						<ThemedView className="flex-row justify-between items-center">
 							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
 								HABITS
 							</Text>
-							<Text className="font-inter font-semibold leading-5">
-								{" "}
-								{habits?.length ?? "—"}
-							</Text>
+							{isHabitsLoading ? (
+								<Skeleton className="h-5 w-8" />
+							) : (
+								<Text className="font-inter font-semibold leading-5">
+									{habits?.length ?? "—"}
+								</Text>
+							)}
 						</ThemedView>
 
 						<Separator />
@@ -160,14 +169,20 @@ export default function ProfileScreen() {
 						</Text>
 					</ThemedView>
 
-					<Button
-						variant="outline"
-						disabled={isSigningOut}
-						onPress={handleSignOut}
-						className="mt-12"
-					>
-						{isSigningOut ? <ActivityIndicator /> : <Text>Sign out</Text>}
-					</Button>
+					{/* 4. Sign Out Button Skeleton */}
+					{isSessionLoading ? (
+						<Skeleton className="h-14 px-4 py-2 mt-12" />
+					) : (
+						<Button
+							variant="outline"
+							disabled={isSigningOut}
+							onPress={handleSignOut}
+							className="mt-12"
+						>
+							{isSigningOut ? <ActivityIndicator /> : <Text>Sign out</Text>}
+						</Button>
+					)}
+
 					{error ? <Text className="text-destructive">{error}</Text> : null}
 				</ThemedView>
 			</SafeAreaView>
