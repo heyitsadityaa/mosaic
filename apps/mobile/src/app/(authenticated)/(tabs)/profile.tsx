@@ -1,9 +1,3 @@
-import { Redirect } from "expo-router";
-import { useState } from "react";
-import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
 import {
 	useAppTheme,
 	type ThemePreference,
@@ -17,6 +11,11 @@ import UserAvatar from "@/components/user-avatar";
 import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
 import { authClient } from "@/lib/auth";
 import { queryClient } from "@/lib/query-client";
+import { Redirect } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ProfileScreen() {
 	const { preference, isDark, setPreference } = useAppTheme();
@@ -176,9 +175,7 @@ export default function ProfileScreen() {
 							className="mt-12"
 						>
 							{isSigningOut ? (
-								<ActivityIndicator
-									color={isDark ? "#ffffff" : "#000000"}
-								/>
+								<ActivityIndicator color={isDark ? "#ffffff" : "#000000"} />
 							) : (
 								<Text>Sign out</Text>
 							)}
