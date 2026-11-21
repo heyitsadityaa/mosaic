@@ -1,7 +1,32 @@
-import { Tabs } from "expo-router";
-import type { BottomTabBarProps } from "expo-router/build/react-navigation/bottom-tabs";
-import { Pressable, Text, View } from "react-native";
+import { withLayoutContext } from "expo-router";
+import {
+	createMaterialTopTabNavigator,
+	type MaterialTopTabBarProps,
+	type MaterialTopTabNavigationEventMap,
+	type MaterialTopTabNavigationOptions,
+} from "expo-router/js-top-tabs";
+import type {
+	Route,
+	TabNavigationState,
+} from "expo-router/react-navigation";
+import { useState } from "react";
+import { Animated, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+type TabParamList = {
+	habits: undefined;
+	analytics: undefined;
+	profile: undefined;
+};
+
+const { Navigator } = createMaterialTopTabNavigator<TabParamList>();
+
+const SwipeableTabs = withLayoutContext<
+	MaterialTopTabNavigationOptions,
+	typeof Navigator,
+	TabNavigationState<TabParamList>,
+	MaterialTopTabNavigationEventMap
+>(Navigator);
 
 const TAB_LABELS = {
 	habits: "HABITS",
@@ -11,27 +36,62 @@ const TAB_LABELS = {
 
 export default function TabsLayout() {
 	return (
-		<Tabs
-			tabBar={(props) => <AppTabBar {...props} />}
-			screenOptions={{ headerShown: false }}
+		<SwipeableTabs
+			tabBarPosition="bottom"
+			tabBar={(props: MaterialTopTabBarProps) => <AppTabBar {...props} />}
+			screenOptions={{
+				swipeEnabled: true,
+				animationEnabled: true,
+			}}
 		>
-			<Tabs.Screen name="habits" />
-			<Tabs.Screen name="analytics" />
-			<Tabs.Screen name="profile" />
-		</Tabs>
+			<SwipeableTabs.Screen name="habits" />
+			<SwipeableTabs.Screen name="analytics" />
+			<SwipeableTabs.Screen name="profile" />
+		</SwipeableTabs>
 	);
 }
 
-function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+function AppTabBar({
+	state,
+	descriptors,
+	navigation,
+	position,
+}: MaterialTopTabBarProps) {
 	const insets = useSafeAreaInsets();
+	const [rowWidth, setRowWidth] = useState(0);
+
+	const tabCount = state.routes.length;
+	const tabWidth = rowWidth > 0 ? rowWidth / tabCount : 0;
+
+	// Interpolates smoothly in real time as the user drags between screens
+	const translateX = position.interpolate({
+		inputRange: state.routes.map((_route: Route<string>, i: number) => i),
+		outputRange: state.routes.map((_route: Route<string>, i: number) => i * tabWidth),
+		extrapolate: "clamp",
+	});
 
 	return (
 		<View
 			className="border-border bg-background border-t px-6 pt-[14px]"
 			style={{ paddingBottom: Math.max(insets.bottom, 8) }}
 		>
-			<View className="h-8 flex-row items-center justify-between gap-2 px-4">
-				{state.routes.map((route, index) => {
+			<View
+				className="relative h-8 flex-row items-center"
+				onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
+			>
+				{/* Sliding active indicator bar along the top border */}
+				{tabWidth > 0 && (
+					<Animated.View
+						className="bg-foreground absolute -top-[15px] h-[2px]"
+						style={{
+							width: tabWidth * 0.5,
+							left: tabWidth * 0.25,
+							transform: [{ translateX }],
+						}}
+					/>
+				)}
+
+				{state.routes.map((route: Route<string>, index: number) => {
 					const focused = state.index === index;
 					const label =
 						TAB_LABELS[route.name as keyof typeof TAB_LABELS] ?? route.name;
@@ -52,12 +112,12 @@ function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 
 					return (
 						<Pressable
-							accessibilityLabel={accessibilityLabel}
 							key={route.key}
+							accessibilityLabel={accessibilityLabel}
 							accessibilityRole="tab"
 							accessibilityState={{ selected: focused }}
 							onPress={handlePress}
-							className="items-center gap-2 active:opacity-65"
+							className="flex-1 items-center justify-center gap-2 active:opacity-65"
 						>
 							<View
 								className={`h-2 w-2 border ${
@@ -70,7 +130,7 @@ function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 								allowFontScaling={false}
 								numberOfLines={1}
 								adjustsFontSizeToFit={false}
-								className={`text-center text-[11px] leading-[13px] tracking-[1px] transition duration-300 ease-in-out ${
+								className={`text-center text-[11px] leading-[13px] tracking-[1px] ${
 									focused
 										? "font-inter font-bold text-foreground"
 										: "font-inter font-medium text-muted-foreground"
