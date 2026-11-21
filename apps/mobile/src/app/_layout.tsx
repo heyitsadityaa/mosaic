@@ -36,15 +36,7 @@ Sentry.init({
 
 const fontMap = {
 	"Inter-Regular": require("@/assets/fonts/Inter/Inter_18pt-Regular.ttf"),
-	"Inter-Medium": require("@/assets/fonts/Inter/Inter_18pt-Medium.ttf"),
-	"Inter-SemiBold": require("@/assets/fonts/Inter/Inter_18pt-SemiBold.ttf"),
-	"Inter-Bold": require("@/assets/fonts/Inter/Inter_18pt-Bold.ttf"),
-	"Inter-ExtraBold": require("@/assets/fonts/Inter/Inter_18pt-ExtraBold.ttf"),
 	"JetBrainsMono-Regular": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-Regular.ttf"),
-	"JetBrainsMono-Medium": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-Medium.ttf"),
-	"JetBrainsMono-SemiBold": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-SemiBold.ttf"),
-	"JetBrainsMono-Bold": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-Bold.ttf"),
-	"JetBrainsMono-ExtraBold": require("@/assets/fonts/JetBrainsMono/JetBrainsMono-ExtraBold.ttf"),
 };
 
 // Keep the splash screen visible while we fetch resources

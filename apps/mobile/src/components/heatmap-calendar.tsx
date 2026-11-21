@@ -510,7 +510,7 @@ export function HeatmapCalendar({
 			{title || yearSelectorCfg ? (
 				<View className="flex-row items-center justify-between gap-2">
 					{title ? (
-						<Text className="font-inter-semibold text-base text-card-foreground">
+						<Text className="font-inter font-semibold text-base text-card-foreground">
 							{title}
 						</Text>
 					) : (
@@ -546,7 +546,7 @@ export function HeatmapCalendar({
 											<Text
 												className={cn(
 													"text-sm text-popover-foreground",
-													option === currentYear && "font-inter-semibold",
+													option === currentYear && "font-inter font-semibold",
 												)}
 											>
 												{option}

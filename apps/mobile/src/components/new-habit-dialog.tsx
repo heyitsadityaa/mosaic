@@ -136,7 +136,7 @@ export function NewHabitDialog({ trigger }: NewHabitDialogProps) {
 							underlineColorAndroid="transparent"
 							accessibilityLabel="Habit name"
 							className={cn(
-								"mt-2 h-[52px] w-full rounded-none border bg-transparent px-3.5 py-0 font-inter-medium text-[15px] leading-[18px] text-foreground outline-none",
+								"mt-2 h-[52px] w-full rounded-none border bg-transparent px-3.5 py-0 font-inter font-medium text-[15px] leading-[18px] text-foreground outline-none",
 								invalid || focused ? "border-2" : "border",
 								"border-input",
 							)}
@@ -144,7 +144,7 @@ export function NewHabitDialog({ trigger }: NewHabitDialogProps) {
 						{helper ? (
 							<Text
 								accessibilityLiveRegion="polite"
-								className="mt-2 font-inter-semibold text-[12px] uppercase leading-[18px] text-foreground"
+								className="mt-2 font-inter font-semibold text-[12px] uppercase leading-[18px] text-foreground"
 							>
 								{helper}
 							</Text>
@@ -153,14 +153,14 @@ export function NewHabitDialog({ trigger }: NewHabitDialogProps) {
 
 					<View className="mt-[11px] flex-row items-center justify-between">
 						<View className="flex-row items-baseline gap-2">
-							<Text className="font-inter-bold text-[10px] uppercase leading-[12px] tracking-[1px] text-muted-foreground">
+							<Text className="font-inter font-bold text-[10px] uppercase leading-[12px] tracking-[1px] text-muted-foreground">
 								Type
 							</Text>
-							<Text className="font-inter-semibold text-[15px] leading-[18px] text-foreground">
+							<Text className="font-inter font-semibold text-[15px] leading-[18px] text-foreground">
 								TIMER
 							</Text>
 						</View>
-						<Text className="font-inter-semibold text-[10px] uppercase leading-[12px] tracking-[1px] text-muted-foreground">
+						<Text className="font-inter font-semibold text-[10px] uppercase leading-[12px] tracking-[1px] text-muted-foreground">
 							Phase 1
 						</Text>
 					</View>
@@ -190,7 +190,7 @@ export function NewHabitDialog({ trigger }: NewHabitDialogProps) {
 								}
 							/>
 						) : (
-							<Text className="font-inter-semibold text-[16px] leading-[19px]">
+							<Text className="font-inter font-semibold text-[16px] leading-[19px]">
 								CREATE HABIT
 							</Text>
 						)}

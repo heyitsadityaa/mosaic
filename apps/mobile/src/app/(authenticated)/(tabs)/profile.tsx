@@ -66,7 +66,7 @@ export default function ProfileScreen() {
 							</>
 						) : (
 							<>
-								<Text className="font-inter-bold text-3xl -tracking-[0.48] font-bold leading-[30px]">
+								<Text className="font-inter font-bold text-3xl -tracking-[0.48] leading-[30px]">
 									{user?.name}
 								</Text>
 								<Text className="font-inter font-medium text-[15px] -tracking-[0.48] leading-[22px] text-muted-foreground">
@@ -85,7 +85,7 @@ export default function ProfileScreen() {
 							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								PROVIDER
 							</Text>
-							<Text className="font-inter-semibold font-semibold leading-5">
+							<Text className="font-inter font-semibold leading-5">
 								Google
 							</Text>
 						</View>
@@ -96,7 +96,7 @@ export default function ProfileScreen() {
 							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								TIMEZONE
 							</Text>
-							<Text className="font-inter-semibold font-semibold leading-5">
+							<Text className="font-inter font-semibold leading-5">
 								Asia/Kolkata
 							</Text>
 						</View>
@@ -107,7 +107,7 @@ export default function ProfileScreen() {
 							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								WEEK START
 							</Text>
-							<Text className="font-inter-semibold font-semibold leading-5">
+							<Text className="font-inter font-semibold leading-5">
 								Monday
 							</Text>
 						</View>

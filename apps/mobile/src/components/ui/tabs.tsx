@@ -110,7 +110,7 @@ function TabsTrigger({
   return (
     <TextClassContext.Provider
       value={cn(
-        'text-foreground text-center text-sm font-inter-bold',
+        'text-foreground text-center text-sm font-inter font-bold',
         variant === 'expanded' && 'flex-1 w-full',
         value === props.value && 'text-primary-foreground'
       )}>

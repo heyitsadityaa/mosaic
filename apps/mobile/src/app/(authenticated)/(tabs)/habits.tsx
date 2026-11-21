@@ -64,7 +64,7 @@ export default function HabitsScreen() {
 					{isHabitsLoading ? (
 						<Skeleton className="h-[14px] w-20 rounded-sm mt-0.5" />
 					) : (
-						<Text className="text-muted-foreground text-xs font-semibold font-inter-semibold tracking-widest leading-[14px]">
+						<Text className="text-muted-foreground text-xs font-inter font-semibold tracking-widest leading-[14px]">
 							{habits?.length ?? 0} {habits?.length === 1 ? "HABIT" : "HABITS"}
 						</Text>
 					)}

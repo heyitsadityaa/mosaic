@@ -182,7 +182,7 @@ export function HabitSettingsDialog({
 							underlineColorAndroid="transparent"
 							accessibilityLabel="Habit name"
 							className={cn(
-								"mt-2 h-[52px] w-full rounded-none border bg-transparent px-3.5 py-0 font-inter-medium text-[15px] leading-[18px] text-foreground outline-none",
+								"mt-2 h-[52px] w-full rounded-none border bg-transparent px-3.5 py-0 font-inter font-medium text-[15px] leading-[18px] text-foreground outline-none",
 								invalid || focused ? "border-2" : "border",
 								"border-input",
 							)}
@@ -190,7 +190,7 @@ export function HabitSettingsDialog({
 						{helper ? (
 							<Text
 								accessibilityLiveRegion="polite"
-								className="mt-2 font-inter-semibold text-[12px] uppercase leading-[18px] text-foreground"
+								className="mt-2 font-inter font-semibold text-[12px] uppercase leading-[18px] text-foreground"
 							>
 								{helper}
 							</Text>
@@ -250,7 +250,7 @@ export function HabitSettingsDialog({
 					{archiveError ? (
 						<Text
 							accessibilityLiveRegion="polite"
-							className="mt-2 font-inter-semibold text-[12px] uppercase leading-[18px] text-foreground"
+							className="mt-2 font-inter font-semibold text-[12px] uppercase leading-[18px] text-foreground"
 						>
 							{archiveError}
 						</Text>

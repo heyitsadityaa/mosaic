@@ -76,7 +76,7 @@ export default function AuthScreen() {
 				>
 					<View className="flex-row items-center mt-6 gap-2">
 						<MiniMark />
-						<Text className="text-[13px] font-bold leading-4 tracking-[2.08px]">
+						<Text className="font-inter text-[13px] font-bold leading-4 tracking-[2.08px]">
 							MOSAIC
 						</Text>
 					</View>
@@ -84,7 +84,7 @@ export default function AuthScreen() {
 					<View className="flex-1 justify-end">
 						<Text
 							aria-level={1}
-							className="max-w-[300px] text-[30px] font-bold leading-9 tracking-[-0.6px]"
+							className="font-inter max-w-[300px] text-[30px] font-bold leading-9 tracking-[-0.6px]"
 							role="heading"
 						>
 							Sign in or create your account
@@ -127,7 +127,7 @@ export default function AuthScreen() {
 								role="alert"
 							>
 								<View className="flex-1 flex-row items-center gap-2">
-									<Text className="shrink-0 text-[11px] font-bold tracking-[1.32px]">
+									<Text className="font-inter shrink-0 text-[11px] font-bold tracking-[1.32px]">
 										{"COULDN'T SIGN IN"}
 									</Text>
 									<Text
@@ -146,7 +146,7 @@ export default function AuthScreen() {
 									onPress={handleSignIn}
 									role="button"
 								>
-									<Text className="text-[10px] font-bold tracking-[1.2px] underline">
+									<Text className="font-inter text-[10px] font-bold tracking-[1.2px] underline">
 										RETRY
 									</Text>
 								</Pressable>

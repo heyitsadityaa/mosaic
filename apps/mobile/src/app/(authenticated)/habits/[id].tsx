@@ -232,7 +232,7 @@ export default function HabitDetailScreen() {
 					{/* 4. Heatmap Activity: 7 rows * 18px + 6 gaps * 3px + labels/legend ≈ 180px */}
 					<View>
 						<View className="flex-row items-center justify-between">
-							<Text className="text-[12px] font-semibold uppercase">
+							<Text className="font-inter text-[12px] font-semibold uppercase">
 								Activity
 							</Text>
 							<Text className="text-[11px] text-muted-foreground uppercase">

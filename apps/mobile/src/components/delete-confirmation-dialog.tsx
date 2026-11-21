@@ -74,7 +74,7 @@ export function DeleteConfirmationDialog({
 					{error ? (
 						<Text
 							accessibilityLiveRegion="polite"
-							className="mt-3 font-inter-semibold text-[12px] uppercase leading-[18px] text-foreground"
+							className="mt-3 font-inter font-semibold text-[12px] uppercase leading-[18px] text-foreground"
 						>
 							{error}
 						</Text>
@@ -102,7 +102,7 @@ export function DeleteConfirmationDialog({
 								color={isDark ? "#000000" : "#ffffff"}
 							/>
 						) : (
-							<Text className="font-inter-semibold text-[16px] leading-[19px]">
+							<Text className="font-inter font-semibold text-[16px] leading-[19px]">
 								{confirmLabel}
 							</Text>
 						)}

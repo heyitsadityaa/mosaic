@@ -98,16 +98,9 @@ module.exports = {
 			},
 			fontFamily: {
 				sans: ["Inter-Regular"],
-				"inter-medium": ["Inter-Medium"],
-				"inter-semibold": ["Inter-SemiBold"],
-				"inter-bold": ["Inter-Bold"],
-				"inter-extrabold": ["Inter-ExtraBold"],
+				inter: ["Inter-Regular"],
 				serif: ["Inter-Regular"],
 				mono: ["JetBrainsMono-Regular"],
-				"mono-medium": ["JetBrainsMono-Medium"],
-				"mono-semibold": ["JetBrainsMono-SemiBold"],
-				"mono-bold": ["JetBrainsMono-Bold"],
-				"mono-extrabold": ["JetBrainsMono-ExtraBold"],
 			},
 			letterSpacing: {
 				normal: "var(--tracking-normal)",

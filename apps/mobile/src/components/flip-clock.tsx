@@ -67,7 +67,7 @@ const flipUnitSurfaceVariants = cva("", {
 	},
 });
 
-const digitTextVariants = cva("absolute left-0 right-0 text-center font-mono-semibold", {
+const digitTextVariants = cva("absolute left-0 right-0 text-center font-mono font-semibold", {
 	variants: {
 		size: {
 			sm: "text-3xl text-primary-foreground",
@@ -489,7 +489,7 @@ function ClockSeparator({ size }: { size?: FlipClockSize }) {
 	return (
 		<Text
 			className={cn(
-				"font-mono-semibold text-foreground",
+				"font-mono font-semibold text-foreground",
 				size === "sm" && "text-4xl",
 				size === "md" && "text-5xl",
 				size === "lg" && "text-6xl",

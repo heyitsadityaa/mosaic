@@ -233,7 +233,7 @@ function DialogTitle({
 	return (
 		<DialogPrimitive.Title
 			className={cn(
-				"text-foreground font-inter-bold text-[11px] uppercase leading-[13px] tracking-[1.32px]",
+				"text-foreground font-inter font-bold text-[11px] uppercase leading-[13px] tracking-[1.32px]",
 				className,
 			)}
 			{...props}
