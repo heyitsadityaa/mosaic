@@ -1,9 +1,13 @@
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Appearance } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { ActivityIndicator, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { ThemedView } from "@/components/themed-view";
+import {
+	useAppTheme,
+	type ThemePreference,
+} from "@/components/app-theme-provider";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +19,7 @@ import { authClient } from "@/lib/auth";
 import { queryClient } from "@/lib/query-client";
 
 export default function ProfileScreen() {
-	const [themePreference, setThemePreference] = useState("system");
+	const { preference, isDark, setPreference } = useAppTheme();
 	const { data: session, isPending: isSessionLoading } =
 		authClient.useSession();
 	const { data: habits, isLoading: isHabitsLoading } = useListActiveHabit();
@@ -42,21 +46,11 @@ export default function ProfileScreen() {
 		}
 	}
 
-	function handleThemeChange(preference: string) {
-		setThemePreference(preference);
-		const colorScheme =
-			preference === "light"
-				? "light"
-				: preference === "dark"
-					? "dark"
-					: "unspecified";
-		Appearance.setColorScheme(colorScheme);
-	}
-
 	return (
-		<ThemedView className="flex-1">
-			<SafeAreaView className="px-6 pt-6 w-full h-full">
-				<ThemedView className="gap-4 py-8">
+		<View className="flex-1 bg-background">
+			<StatusBar style={isDark ? "light" : "dark"} />
+			<SafeAreaView className="flex-1 px-6 pt-6">
+				<View className="gap-4 py-8">
 					{/* 1. User Avatar Skeleton */}
 					{isSessionLoading ? (
 						<Skeleton className="size-20 rounded-full" />
@@ -65,7 +59,7 @@ export default function ProfileScreen() {
 					)}
 
 					{/* 2. User Name & Email Skeletons */}
-					<ThemedView className="gap-y-1">
+					<View className="gap-y-1">
 						{isSessionLoading ? (
 							<>
 								<Skeleton className="h-[30px] w-48 rounded-md" />
@@ -76,59 +70,61 @@ export default function ProfileScreen() {
 								<Text className="font-inter-bold text-3xl -tracking-[0.48] font-bold leading-[30px]">
 									{user?.name}
 								</Text>
-								<Text className="font-inter font-medium text-[15px] -tracking-[0.48] leading-[22px] text-[#6b6b6b]">
+								<Text className="font-inter font-medium text-[15px] -tracking-[0.48] leading-[22px] text-muted-foreground">
 									{user?.email}
 								</Text>
 							</>
 						)}
-					</ThemedView>
-				</ThemedView>
+					</View>
+				</View>
 
 				<Separator className="mb-3" />
 
-				<ThemedView className="gap-4">
-					<ThemedView className="gap-4">
-						<ThemedView className="flex-row justify-between items-center">
-							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
+				<View className="gap-4">
+					<View className="gap-4">
+						<View className="flex-row justify-between items-center">
+							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								PROVIDER
 							</Text>
 							<Text className="font-inter-semibold font-semibold leading-5">
 								Google
 							</Text>
-						</ThemedView>
+						</View>
 
 						<Separator />
 
-						<ThemedView className="flex-row justify-between items-center">
-							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
+						<View className="flex-row justify-between items-center">
+							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								TIMEZONE
 							</Text>
 							<Text className="font-inter-semibold font-semibold leading-5">
 								Asia/Kolkata
 							</Text>
-						</ThemedView>
+						</View>
 
 						<Separator />
 
-						<ThemedView className="flex-row justify-between items-center">
-							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
+						<View className="flex-row justify-between items-center">
+							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								WEEK START
 							</Text>
 							<Text className="font-inter-semibold font-semibold leading-5">
 								Monday
 							</Text>
-						</ThemedView>
+						</View>
 
 						<Separator />
 
 						{/* Interactive immediately */}
-						<ThemedView className="flex-row justify-between items-center">
-							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
+						<View className="flex-row justify-between items-center">
+							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								APPEARANCE
 							</Text>
 							<Tabs
-								value={themePreference}
-								onValueChange={handleThemeChange}
+								value={preference}
+								onValueChange={(value) =>
+									setPreference(value as ThemePreference)
+								}
 								className="items-start"
 							>
 								<TabsList variant="compact">
@@ -143,13 +139,13 @@ export default function ProfileScreen() {
 									</TabsTrigger>
 								</TabsList>
 							</Tabs>
-						</ThemedView>
+						</View>
 
 						<Separator />
 
 						{/* 3. Habits Length Skeleton (loads independently from session) */}
-						<ThemedView className="flex-row justify-between items-center">
-							<Text className="text-sm font-inter font-normal text-[#6b6b6b]">
+						<View className="flex-row justify-between items-center">
+							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								HABITS
 							</Text>
 							{isHabitsLoading ? (
@@ -159,15 +155,15 @@ export default function ProfileScreen() {
 									{habits?.length ?? "—"}
 								</Text>
 							)}
-						</ThemedView>
+						</View>
 
 						<Separator />
 
-						<Text className="font-inter text-xs font-normal break-words text-[#6b6b6b]">
+						<Text className="font-inter text-xs font-normal break-words text-muted-foreground">
 							Appearance is editable. Timezone changes and more providers come
 							later.
 						</Text>
-					</ThemedView>
+					</View>
 
 					{/* 4. Sign Out Button Skeleton */}
 					{isSessionLoading ? (
@@ -179,13 +175,19 @@ export default function ProfileScreen() {
 							onPress={handleSignOut}
 							className="mt-12"
 						>
-							{isSigningOut ? <ActivityIndicator /> : <Text>Sign out</Text>}
+							{isSigningOut ? (
+								<ActivityIndicator
+									color={isDark ? "#ffffff" : "#000000"}
+								/>
+							) : (
+								<Text>Sign out</Text>
+							)}
 						</Button>
 					)}
 
 					{error ? <Text className="text-destructive">{error}</Text> : null}
-				</ThemedView>
+				</View>
 			</SafeAreaView>
-		</ThemedView>
+		</View>
 	);
 }

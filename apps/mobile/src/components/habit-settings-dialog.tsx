@@ -3,13 +3,13 @@ import { useUpdateHabit } from "@/hooks/habit/useUpdateHabit";
 import { cn } from "@/lib/utils";
 import type { ApiError } from "@/services/api/client";
 import type { Habit } from "@/services/api/habits";
+import { useAppTheme } from "@/components/app-theme-provider";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Platform,
 	TextInput,
-	useColorScheme,
 	View,
 } from "react-native";
 import { Button } from "./ui/button";
@@ -54,8 +54,7 @@ export function HabitSettingsDialog({
 		| undefined;
 	onArchived?: () => void;
 }) {
-	const colorScheme = useColorScheme();
-	const isDark = colorScheme === "dark";
+	const { isDark } = useAppTheme();
 	const [open, setOpen] = useState(false);
 	const [touched, setTouched] = useState(false);
 	const [focused, setFocused] = useState(false);
@@ -149,7 +148,7 @@ export function HabitSettingsDialog({
 					<Ionicons
 						name="ellipsis-vertical"
 						size={22}
-						color={colorScheme === "dark" ? "#ffffff" : "#000000"}
+						color={isDark ? "#ffffff" : "#000000"}
 					/>
 				</Button>
 			</DialogTrigger>
@@ -257,7 +256,7 @@ export function HabitSettingsDialog({
 						</Text>
 					) : null}
 
-					<Text className="text-[#6b6b6b] font-inter text-xs mt-2">
+					<Text className="text-muted-foreground font-inter text-xs mt-2">
 						History is kept, but the habit disappears from your dashboard.
 						Restore is not available in Phase 1.
 					</Text>

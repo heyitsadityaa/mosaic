@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { useAppTheme } from "@/components/app-theme-provider";
 import {
 	Dialog,
 	DialogBody,
@@ -8,7 +9,6 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { Text } from "@/components/ui/text";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useCreateHabit } from "@/hooks/habit/useCreateHabit";
 import { cn } from "@/lib/utils";
 import type { ApiError } from "@/services/api/client";
@@ -33,8 +33,7 @@ type NewHabitDialogProps = {
 };
 
 export function NewHabitDialog({ trigger }: NewHabitDialogProps) {
-	const colorScheme = useColorScheme();
-	const isDark = colorScheme === "dark";
+	const { isDark } = useAppTheme();
 	const [open, setOpen] = useState(false);
 	const [name, setName] = useState("");
 	const [touched, setTouched] = useState(false);

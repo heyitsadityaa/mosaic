@@ -12,9 +12,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useAppTheme } from "@/components/app-theme-provider";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { authClient } from "@/lib/auth";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -58,25 +58,11 @@ function MiniMark() {
 
 export default function AuthScreen() {
 	const insets = useSafeAreaInsets();
-	const scheme = useColorScheme();
-	const isDark = scheme === "dark";
+	const { isDark } = useAppTheme();
 	const { data: session, isPending } = authClient.useSession();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const busy = isLoading || isPending;
-
-	// NativeWind reads the dark theme variables from a `dark` class on the web
-	// root. Keep the toggle here so the rest of the app is not affected.
-	useEffect(() => {
-		if (Platform.OS !== "web") {
-			return;
-		}
-
-		const root = document.documentElement;
-		root.classList.toggle("dark", isDark);
-
-		return () => root.classList.remove("dark");
-	}, [isDark]);
 
 	// The root guard unregisters this screen once a session exists, but which
 	// route the navigator falls back to is not guaranteed, so land on the

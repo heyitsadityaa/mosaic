@@ -3,7 +3,7 @@ import FlipClock, { type FlipClockHandle } from "@/components/flip-clock";
 import { HabitHeatmap, HabitHeatmapSkeleton } from "@/components/habit-heatmap";
 import { HabitSettingsDialog } from "@/components/habit-settings-dialog";
 import { PlayPauseButton } from "@/components/play-pause-button";
-import { ThemedView } from "@/components/themed-view";
+import { useAppTheme } from "@/components/app-theme-provider";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,7 +20,7 @@ import AntDesign from "@expo/vector-icons/AntDesign";
 import Octicons from "@expo/vector-icons/Octicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { Pressable, ScrollView, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 function formatTime(value: string) {
@@ -32,7 +32,7 @@ function formatTime(value: string) {
 }
 
 export default function HabitDetailScreen() {
-	const colorScheme = useColorScheme();
+	const { isDark } = useAppTheme();
 	const router = useRouter();
 	const flipClockRef = useRef<FlipClockHandle>(null);
 	const [isStopwatchRunning, setIsStopwatchRunning] = useState(false);
@@ -115,7 +115,7 @@ export default function HabitDetailScreen() {
 	if (!isHabitPending && !habit) return <Text>Habit not found.</Text>;
 
 	return (
-		<ThemedView className="flex-1">
+		<View className="flex-1 bg-background">
 			<ScrollView>
 				<SafeAreaView className="px-6 pt-6 w-full h-full">
 					{/* 1. Header: Back button works immediately while habit name & settings load */}
@@ -131,7 +131,7 @@ export default function HabitDetailScreen() {
 								<Octicons
 									name="chevron-left"
 									size={30}
-									color={colorScheme === "dark" ? "#ffffff" : "#000000"}
+									color={isDark ? "#ffffff" : "#000000"}
 								/>
 							</Pressable>
 
@@ -160,7 +160,7 @@ export default function HabitDetailScreen() {
 					{/* 2. Stats Row: Streak depends on heatmap; Today total depends on entries */}
 					<View className="flex-row items-center gap-32">
 						<View className="flex items-start">
-							<Text className="font-inter font-semibold text-xs text-[#6b6b6b] uppercase">
+							<Text className="font-inter font-semibold text-xs text-muted-foreground uppercase">
 								STREAK
 							</Text>
 							{isHeatmapPending ? (
@@ -173,7 +173,7 @@ export default function HabitDetailScreen() {
 						</View>
 
 						<View className="flex items-start">
-							<Text className="font-inter font-semibold text-xs text-[#6b6b6b] uppercase">
+							<Text className="font-inter font-semibold text-xs text-muted-foreground uppercase">
 								TODAY
 							</Text>
 							{isEntriesPending ? (
@@ -192,7 +192,7 @@ export default function HabitDetailScreen() {
 					<View className="flex">
 						<View className="flex-row items-center justify-between">
 							<View className="flex gap-2">
-								<Text className="font-inter font-semibold text-xs text-[#6b6b6b] uppercase">
+								<Text className="font-inter font-semibold text-xs text-muted-foreground uppercase">
 									Focus Session
 								</Text>
 								{isHabitPending ? (
@@ -236,7 +236,7 @@ export default function HabitDetailScreen() {
 							<Text className="text-[12px] font-semibold uppercase">
 								Activity
 							</Text>
-							<Text className="text-[11px] text-[#6b6b6b] uppercase">
+							<Text className="text-[11px] text-muted-foreground uppercase">
 								Last 3 Months
 							</Text>
 						</View>
@@ -258,7 +258,7 @@ export default function HabitDetailScreen() {
 							{isEntriesPending ? (
 								<Skeleton className="h-4 w-32 rounded-sm" />
 							) : (
-								<Text className="uppercase font-inter text-xs font-semibold text-[#6b6b6b]">
+								<Text className="uppercase font-inter text-xs font-semibold text-muted-foreground">
 									Today · {sessionCount}{" "}
 									{sessionCount === 1 ? "Session" : "Sessions"}
 								</Text>
@@ -275,10 +275,10 @@ export default function HabitDetailScreen() {
 								</View>
 							) : sessionCount === 0 ? (
 								<View className="py-3">
-									<Text className="uppercase font-inter text-xs font-semibold text-[#6b6b6b]">
+									<Text className="uppercase font-inter text-xs font-semibold text-muted-foreground">
 										No sessions today
 									</Text>
-									<Text className="mt-1 font-inter text-sm text-[#6b6b6b]">
+									<Text className="mt-1 font-inter text-sm text-muted-foreground">
 										Start a focus session
 									</Text>
 								</View>
@@ -286,9 +286,9 @@ export default function HabitDetailScreen() {
 								todayEntries.map((entry, index) => (
 									<View key={entry.id}>
 										<View className="flex-row items-center justify-between py-3">
-											<Text className="font-inter text-xs font-semibold text-[#6b6b6b] uppercase">
+											<Text className="font-inter text-xs font-semibold text-muted-foreground uppercase">
 												Ended{" "}
-												<Text className="font-inter text-xs font-semibold text-[#6b6b6b]">
+												<Text className="font-inter text-xs font-semibold text-muted-foreground">
 													{formatTime(entry.happenedAt)}
 												</Text>
 											</Text>
@@ -310,7 +310,7 @@ export default function HabitDetailScreen() {
 																name="delete"
 																size={18}
 																color={
-																	colorScheme === "dark" ? "#ffffff" : "#000000"
+																	isDark ? "#ffffff" : "#000000"
 																}
 															/>
 														</Button>
@@ -327,6 +327,6 @@ export default function HabitDetailScreen() {
 					</View>
 				</SafeAreaView>
 			</ScrollView>
-		</ThemedView>
+		</View>
 	);
 }

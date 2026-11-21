@@ -1,5 +1,5 @@
 import Fontisto from "@expo/vector-icons/Fontisto";
-import { useColorScheme } from "react-native";
+import { useAppTheme } from "@/components/app-theme-provider";
 import { Button } from "./ui/button";
 
 export function PlayPauseButton({
@@ -11,8 +11,7 @@ export function PlayPauseButton({
 	isRunning: boolean;
 	onPress: () => void;
 }) {
-	const colorScheme = useColorScheme();
-	const iconColor = colorScheme === "dark" ? "#000000" : "#ffffff";
+	const { isDark } = useAppTheme();
 
 	return (
 		<Button
@@ -24,7 +23,7 @@ export function PlayPauseButton({
 			<Fontisto
 				name={isRunning ? "pause" : "play"}
 				size={size * 1.2}
-				color={iconColor}
+				color={isDark ? "#000000" : "#ffffff"}
 			/>
 		</Button>
 	);

@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { useState } from "react";
-import { ActivityIndicator, Platform, useColorScheme } from "react-native";
+import { ActivityIndicator, Platform } from "react-native";
+import { useAppTheme } from "@/components/app-theme-provider";
 import { Button } from "./ui/button";
 import {
 	Dialog,
@@ -29,8 +30,7 @@ export function DeleteConfirmationDialog({
 	confirmLabel?: string;
 	cancelLabel?: string;
 }) {
-	const colorScheme = useColorScheme();
-	const isDark = colorScheme === "dark";
+	const { isDark } = useAppTheme();
 	const [open, setOpen] = useState(false);
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [error, setError] = useState<string | null>(null);

@@ -1,20 +1,19 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AllActiveHabit } from "@/components/all-active-habit";
+import { useAppTheme } from "@/components/app-theme-provider";
 import { NewHabitDialog } from "@/components/new-habit-dialog";
-import { ThemedView } from "@/components/themed-view";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
 import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
-import { useColorScheme } from "@/hooks/use-color-scheme.web";
 import { authClient } from "@/lib/auth";
 
 export default function HabitsScreen() {
-	const colorScheme = useColorScheme();
+	const { isDark } = useAppTheme();
 	const { isPending: isSessionLoading } = authClient.useSession();
 	const { data: habits, isPending: isHabitsLoading } = useListActiveHabit();
 
@@ -29,11 +28,11 @@ export default function HabitsScreen() {
 	}
 
 	return (
-		<ThemedView className="flex-1">
+		<View className="flex-1 bg-background">
 			<ScrollView>
 				<SafeAreaView className="px-6 pt-6 w-full h-full">
-					<ThemedView className="flex-row items-center justify-between">
-						<Text className="text-xs font-semibold font-inter text-[#6b6b6b] tracking-[1.1px] leading-3">
+					<View className="flex-row items-center justify-between">
+						<Text className="text-xs font-semibold font-inter text-muted-foreground tracking-[1.1px] leading-3">
 							{formattedDate()}
 						</Text>
 
@@ -42,9 +41,9 @@ export default function HabitsScreen() {
 						) : (
 							<UserAvatar />
 						)}
-					</ThemedView>
+					</View>
 
-					<ThemedView className="flex-row items-center justify-between mt-5">
+					<View className="flex-row items-center justify-between mt-5">
 						<Text className="text-3xl font-[700px] -tracking-[0.6px] leading-[36px]">
 							HABITS
 						</Text>
@@ -55,17 +54,17 @@ export default function HabitsScreen() {
 									<AntDesign
 										name="plus"
 										size={18}
-										color={colorScheme === "dark" ? "#ffffff" : "#000000"}
+										color={isDark ? "#ffffff" : "#000000"}
 									/>
 								</Button>
 							}
 						/>
-					</ThemedView>
+					</View>
 
 					{isHabitsLoading ? (
 						<Skeleton className="h-[14px] w-20 rounded-sm mt-0.5" />
 					) : (
-						<Text className="text-[#6b6b6b] text-xs font-semibold font-inter-semibold tracking-widest leading-[14px]">
+						<Text className="text-muted-foreground text-xs font-semibold font-inter-semibold tracking-widest leading-[14px]">
 							{habits?.length ?? 0} {habits?.length === 1 ? "HABIT" : "HABITS"}
 						</Text>
 					)}
@@ -73,6 +72,6 @@ export default function HabitsScreen() {
 					<AllActiveHabit />
 				</SafeAreaView>
 			</ScrollView>
-		</ThemedView>
+		</View>
 	);
 }

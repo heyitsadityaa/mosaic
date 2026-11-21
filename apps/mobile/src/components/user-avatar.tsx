@@ -1,4 +1,4 @@
-import { useColorScheme } from "@/hooks/use-color-scheme.web";
+import { useAppTheme } from "@/components/app-theme-provider";
 import { authClient } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import type * as AvatarPrimitive from "@rn-primitives/avatar";
@@ -47,7 +47,7 @@ export default function UserAvatar({
 }: AvatarProps) {
 	const { data: session, isPending } = authClient.useSession();
 	const user = session?.user;
-	const colorScheme = useColorScheme();
+	const { isDark } = useAppTheme();
 	if (isPending || !user) {
 		return (
 			<Avatar
@@ -59,7 +59,7 @@ export default function UserAvatar({
 			>
 				<ActivityIndicator
 					size={size === "lg" ? "large" : "small"}
-					color={colorScheme === "dark" ? "#ffffff" : "#000000"}
+					color={isDark ? "#ffffff" : "#000000"}
 				/>
 			</Avatar>
 		);
