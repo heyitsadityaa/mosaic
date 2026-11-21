@@ -92,6 +92,7 @@ const digitTextVariants = cva("absolute left-0 right-0 text-center font-mono-sem
 type FlipUnitProps = ViewProps &
 	VariantProps<typeof flipUnitVariants> & {
 		digit: number | string;
+		shade?: FlipClockShade;
 		className?: string;
 	};
 
@@ -109,10 +110,20 @@ const flipTiming = {
 	},
 };
 
+export type FlipClockShade = "primary" | "secondary";
+
+const flipShadeColor = "#808080";
+
+// "primary" keeps the upper half slightly shaded at rest. "secondary" leaves
+// both halves at their surface color and shades only while the flaps move.
+const upperRestShade = 0.12;
+const flipPeakShade = 0.45;
+
 const FlipUnit = memo(function FlipUnit({
 	digit,
 	size,
 	variant,
+	shade = "primary",
 	className,
 	...props
 }: FlipUnitProps) {
@@ -166,65 +177,102 @@ const FlipUnit = memo(function FlipUnit({
 		return () => clearTimeout(timer);
 	}, [bottomRotation, digit, previousDigit, topRotation]);
 
-	const topFlapStyle = useAnimatedStyle(() => ({
-		transformOrigin: ["50%", "100%", 0],
-		backfaceVisibility: "hidden",
-		transform: [
-			{ perspective: 600 },
-			{ rotateX: `${topRotation.get()}deg` },
-			{
-				scale: interpolate(
-					topRotation.get(),
-					[0, -90],
-					[1, 1.03],
-					Extrapolation.CLAMP,
-				),
-			},
-		],
-	}));
+	// Reanimated's `interpolate` expects an increasing input range. The flaps
+	// rotate toward zero, so normalize them into 0 → 90 progress values;
+	// decreasing multi-point ranges clamp to the wrong endpoint.
+	const topFlapStyle = useAnimatedStyle(() => {
+		const progress = -topRotation.get();
 
-	const bottomFlapStyle = useAnimatedStyle(() => ({
-		transformOrigin: ["50%", "0%", 0],
-		backfaceVisibility: "hidden",
-		transform: [
-			{ perspective: 600 },
-			{ rotateX: `${bottomRotation.get()}deg` },
-			{
-				scale: interpolate(
-					bottomRotation.get(),
-					[90, 0],
-					[1.03, 1],
-					Extrapolation.CLAMP,
-				),
-			},
-		],
-	}));
+		return {
+			transformOrigin: ["50%", "100%", 0],
+			backfaceVisibility: "hidden",
+			transform: [
+				{ perspective: 600 },
+				{ rotateX: `${topRotation.get()}deg` },
+				{
+					scale: interpolate(
+						progress,
+						[0, 90],
+						[1, 1.03],
+						Extrapolation.CLAMP,
+					),
+				},
+			],
+		};
+	});
+
+	const bottomFlapStyle = useAnimatedStyle(() => {
+		const progress = 90 - bottomRotation.get();
+
+		return {
+			transformOrigin: ["50%", "0%", 0],
+			backfaceVisibility: "hidden",
+			transform: [
+				{ perspective: 600 },
+				{ rotateX: `${bottomRotation.get()}deg` },
+				{
+					scale: interpolate(
+						progress,
+						[0, 90],
+						[1.03, 1],
+						Extrapolation.CLAMP,
+					),
+				},
+			],
+		};
+	});
 
 	// A neutral gray reads on both black and white card surfaces: it lightens
 	// dark `primary` cards and darkens light `secondary`/`muted` cards. The
 	// moving half is therefore visible even when it shares the static half's
 	// base color.
-	const topShadeStyle = useAnimatedStyle(() => ({
-		backgroundColor: "#808080",
-		opacity: interpolate(
-			topRotation.get(),
-			// Peak mid-swing, then clear again as the flap goes edge-on. If the
-			// shade were still opaque at -90 it would flash for a frame when
-			// the flap is snapped flat during the settle reset.
-			[0, -45, -90],
-			[0, 0.45, 0],
-			Extrapolation.CLAMP,
-		),
-	}));
+	//
+	// "primary" keeps the upper half slightly shaded at rest, matching the
+	// shaded flap that is about to move. "secondary" leaves both halves at
+	// their surface color and shades the revealed card with the flap.
+	const topSurfaceShadeStyle = useAnimatedStyle(() => {
+		if (shade === "primary") {
+			return {
+				backgroundColor: flipShadeColor,
+				opacity: upperRestShade,
+			};
+		}
+
+		return {
+			backgroundColor: flipShadeColor,
+			opacity: interpolate(
+				-topRotation.get(),
+				[0, 45, 90],
+				[0, flipPeakShade, 0],
+				Extrapolation.CLAMP,
+			),
+		};
+	}, [shade]);
+
+	const topShadeStyle = useAnimatedStyle(() => {
+		const base = shade === "primary" ? upperRestShade : 0;
+
+		return {
+			backgroundColor: flipShadeColor,
+			opacity: interpolate(
+				-topRotation.get(),
+				// Peak mid-swing, then return to the base shade as the flap
+				// goes edge-on, so the settle reset is invisible.
+				[0, 45, 90],
+				[base, flipPeakShade, base],
+				Extrapolation.CLAMP,
+			),
+		};
+	}, [shade]);
 
 	const bottomShadeStyle = useAnimatedStyle(() => ({
-		backgroundColor: "#808080",
+		backgroundColor: flipShadeColor,
 		opacity: interpolate(
-			bottomRotation.get(),
-			// Stay clear while edge-on at rest, shade in as the half swings
-			// forward, then brighten as it lands.
-			[90, 88, 0],
-			[0, 0.45, 0],
+			90 - bottomRotation.get(),
+			// Start in shadow as the new half swings out of the seam, then
+			// resolve fully to the lower half's surface before it lands.
+			[0, 4, 50, 74, 90],
+			[0, flipPeakShade, 0.22, 0, 0],
 			Extrapolation.CLAMP,
 		),
 	}));
@@ -234,10 +282,10 @@ const FlipUnit = memo(function FlipUnit({
 	const topEdgeStyle = useAnimatedStyle(() => ({
 		backgroundColor: "#a3a3a3",
 		opacity: interpolate(
-			topRotation.get(),
+			-topRotation.get(),
 			// Keep the edge readable through the swing, but clear it before
 			// edge-on so the settle reset cannot flash a bright line.
-			[0, -8, -60, -90],
+			[0, 8, 60, 90],
 			[0, 0.8, 0.8, 0],
 			Extrapolation.CLAMP,
 		),
@@ -246,10 +294,10 @@ const FlipUnit = memo(function FlipUnit({
 	const bottomEdgeStyle = useAnimatedStyle(() => ({
 		backgroundColor: "#a3a3a3",
 		opacity: interpolate(
-			bottomRotation.get(),
+			90 - bottomRotation.get(),
 			// The leading edge fades out as the half merges into the card;
 			// otherwise it leaves a lit 1px line at rest until the reset.
-			[90, 88, 60, 0],
+			[0, 2, 30, 90],
 			[0, 0.8, 0.8, 0],
 			Extrapolation.CLAMP,
 		),
@@ -271,6 +319,11 @@ const FlipUnit = memo(function FlipUnit({
 				)}
 			>
 				<DigitText digit={digit} position="top" size={size} variant={variant} />
+				<Animated.View
+					pointerEvents="none"
+					className="absolute inset-0"
+					style={topSurfaceShadeStyle}
+				/>
 			</View>
 
 			<View
@@ -404,10 +457,14 @@ interface FlipClockProps
 	countdown?: boolean;
 	/** Runs as an elapsed-time stopwatch instead of a clock or countdown. */
 	stopwatch?: boolean;
+	/** Surface shading treatment for the flipping halves. */
+	shade?: FlipClockShade;
 	targetDate?: Date;
 	showDays?: "auto" | "always" | "never";
 	/** Called whenever the stopwatch starts, pauses, or resets. */
 	onRunningChange?: (isRunning: boolean) => void;
+	/** Called when the stopwatch pauses, with the total elapsed time. */
+	onPause?: (elapsedMs: number) => void;
 	ref?: Ref<FlipClockHandle>;
 	className?: string;
 }
@@ -447,11 +504,13 @@ function ClockSeparator({ size }: { size?: FlipClockSize }) {
 export default function FlipClock({
 	countdown = false,
 	stopwatch = false,
+	shade = "primary",
 	targetDate,
 	size,
 	variant,
 	showDays = "auto",
 	onRunningChange,
+	onPause,
 	ref,
 	className,
 	...props
@@ -510,7 +569,8 @@ export default function FlipClock({
 		startedAtRef.current = null;
 		setRunning(false);
 		updateDisplay();
-	}, [setRunning, updateDisplay]);
+		onPause?.(accumulatedRef.current);
+	}, [onPause, setRunning, updateDisplay]);
 
 	const toggle = useCallback(() => {
 		if (runningRef.current) {
@@ -587,22 +647,22 @@ export default function FlipClock({
 			{shouldShowDays && (
 				<>
 					{daysString.split("").map((digit, index) => (
-						<FlipUnit key={`day-${index}`} digit={digit} size={size} variant={variant} />
+						<FlipUnit key={`day-${index}`} digit={digit} size={size} variant={variant} shade={shade} />
 					))}
 					<ClockSeparator size={size ?? "md"} />
 				</>
 			)}
 
 			{hoursString.split("").map((digit, index) => (
-				<FlipUnit key={`hour-${index}`} digit={digit} size={size} variant={variant} />
+				<FlipUnit key={`hour-${index}`} digit={digit} size={size} variant={variant} shade={shade} />
 			))}
 			<ClockSeparator size={size ?? "md"} />
 			{minutesString.split("").map((digit, index) => (
-				<FlipUnit key={`minute-${index}`} digit={digit} size={size} variant={variant} />
+				<FlipUnit key={`minute-${index}`} digit={digit} size={size} variant={variant} shade={shade} />
 			))}
 			<ClockSeparator size={size ?? "md"} />
 			{secondsString.split("").map((digit, index) => (
-				<FlipUnit key={`second-${index}`} digit={digit} size={size} variant={variant} />
+				<FlipUnit key={`second-${index}`} digit={digit} size={size} variant={variant} shade={shade} />
 			))}
 		</View>
 	);
