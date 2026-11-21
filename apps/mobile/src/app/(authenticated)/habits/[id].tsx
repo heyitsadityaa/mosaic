@@ -1,32 +1,27 @@
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import FlipClock, { type FlipClockHandle } from "@/components/flip-clock";
+import { HabitHeatmap, HabitHeatmapSkeleton } from "@/components/habit-heatmap";
 import { HabitSettingsDialog } from "@/components/habit-settings-dialog";
-import { HeatmapCalendar } from "@/components/heatmap-calendar";
 import { PlayPauseButton } from "@/components/play-pause-button";
 import { ThemedView } from "@/components/themed-view";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { useCreateEntry } from "@/hooks/entries/useCreateEntry";
+import { useDeleteEntry } from "@/hooks/entries/useDeleteEntry";
 import { useListEntry } from "@/hooks/entries/useListEntry";
 import { useGetHabit } from "@/hooks/habit/useGetHabit";
 import { useGetHeatmapHabit } from "@/hooks/habit/useGetHeatmapHabit";
+import { formatDuration } from "@/lib/format-duration";
 import { getCurrentStreak } from "@/lib/habit-streak";
 import { getErrorMessage } from "@/services/api/client";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import AntDesign from "@expo/vector-icons/AntDesign";
 import Octicons from "@expo/vector-icons/Octicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, useColorScheme, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-function formatDuration(totalSeconds: number) {
-	const hours = Math.floor(totalSeconds / 3600);
-	const minutes = Math.floor((totalSeconds % 3600) / 60);
-	const seconds = Math.floor(totalSeconds % 60);
-
-	return [hours, minutes, seconds]
-		.map((part) => String(part).padStart(2, "0"))
-		.join(":");
-}
 
 function formatTime(value: string) {
 	const date = new Date(value);
@@ -64,6 +59,8 @@ export default function HabitDetailScreen() {
 		isError: isEntriesError,
 		error: entriesError,
 	} = useListEntry(habitId ?? "");
+	const createEntry = useCreateEntry();
+	const deleteEntry = useDeleteEntry();
 
 	const streak = getCurrentStreak(heatmapData ?? []);
 	const todayEntries = entries ?? [];
@@ -79,6 +76,38 @@ export default function HabitDetailScreen() {
 		} else {
 			router.replace("/habits");
 		}
+	};
+
+	const handleStopwatchPause = (elapsedMs: number) => {
+		// Pausing ends the session; return the display to zero immediately.
+		flipClockRef.current?.reset();
+
+		if (!habitId) return;
+
+		const durationSecs = Math.floor(elapsedMs / 1000);
+
+		// The API requires an integer >= 1.
+		if (durationSecs < 1) return;
+
+		createEntry.mutate({ habitId, input: { durationSecs } });
+	};
+
+	const handleDelete = (entryId: string) => {
+		if (!habitId) return;
+		if (!entryId) return;
+
+		return deleteEntry.mutateAsync({ habitId, entryId });
+	};
+
+	const handlePlayPause = () => {
+		if (isStopwatchRunning) {
+			flipClockRef.current?.pause();
+			return;
+		}
+
+		// Pausing already reset the clock; just clear any previous save error.
+		createEntry.reset();
+		flipClockRef.current?.start();
 	};
 
 	if (!habitId) return <Text>Invalid habit ID.</Text>;
@@ -178,17 +207,25 @@ export default function HabitDetailScreen() {
 							<PlayPauseButton
 								size={14}
 								isRunning={isStopwatchRunning}
-								onPress={() => flipClockRef.current?.toggle()}
+								onPress={handlePlayPause}
 							/>
 						</View>
 
-						<FlipClock
-							ref={flipClockRef}
-							stopwatch
-							size="sm"
-							className="my-8"
-							onRunningChange={setIsStopwatchRunning}
-						/>
+						<View className="my-8">
+							<FlipClock
+								ref={flipClockRef}
+								stopwatch
+								shade="primary"
+								size="sm"
+								onPause={handleStopwatchPause}
+								onRunningChange={setIsStopwatchRunning}
+							/>
+							{createEntry.isError && (
+								<Text className="mt-3 text-center font-inter text-xs text-muted-foreground">
+									Could not save session. {getErrorMessage(createEntry.error)}
+								</Text>
+							)}
+						</View>
 					</View>
 
 					<Separator className="my-3" />
@@ -208,36 +245,9 @@ export default function HabitDetailScreen() {
 							{isHeatmapError ? (
 								<Text>{getErrorMessage(heatmapError)}</Text>
 							) : isHeatmapPending ? (
-								<Skeleton className="h-[180px] w-full rounded-md" />
+								<HabitHeatmapSkeleton />
 							) : (
-								<HeatmapCalendar
-									title=""
-									data={heatmapData ?? []}
-									scale="quantile"
-									levelClassNames={[
-										"bg-heatmap-empty",
-										"bg-chart-1",
-										"bg-chart-2",
-										"bg-chart-3",
-										"bg-heatmap-strong",
-									]}
-									rangeDays={90}
-									cellSize={18}
-									cellGap={3}
-									legend={{
-										lessText: "Less",
-										moreText: "More",
-										placement: "bottom",
-									}}
-									axisLabels={{
-										showMonths: true,
-										showWeekdays: true,
-										weekdayIndices: [1, 3, 5],
-										monthFormat: "short",
-										minWeekSpacing: 3,
-									}}
-									className="w-full bg-transparent p-0 gap-0"
-								/>
+								<HabitHeatmap data={heatmapData} />
 							)}
 						</View>
 
@@ -283,14 +293,28 @@ export default function HabitDetailScreen() {
 												</Text>
 											</Text>
 
-											<View className="flex-row gap-2 items-center">
+											<View className="flex-row gap-3 items-center">
 												<Text className="uppercase font-mono text-lg font-bold">
 													{formatDuration(entry.durationSecs ?? 0)}
 												</Text>
-												<Ionicons
-													name="ellipsis-vertical"
-													size={18}
-													color={colorScheme === "dark" ? "#ffffff" : "#000000"}
+												<DeleteConfirmationDialog
+													onConfirm={() => handleDelete(entry.id)}
+													trigger={
+														<Button
+															size="icon"
+															variant="ghost"
+															className="p-0"
+															accessibilityLabel={`Delete session ended at ${formatTime(entry.happenedAt)}`}
+														>
+															<AntDesign
+																name="delete"
+																size={18}
+																color={
+																	colorScheme === "dark" ? "#ffffff" : "#000000"
+																}
+															/>
+														</Button>
+													}
 												/>
 											</View>
 										</View>
