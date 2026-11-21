@@ -1,9 +1,9 @@
+import { useAppTheme } from "@/components/app-theme-provider";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import FlipClock, { type FlipClockHandle } from "@/components/flip-clock";
 import { HabitHeatmap, HabitHeatmapSkeleton } from "@/components/habit-heatmap";
 import { HabitSettingsDialog } from "@/components/habit-settings-dialog";
 import { PlayPauseButton } from "@/components/play-pause-button";
-import { useAppTheme } from "@/components/app-theme-provider";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,7 +17,6 @@ import { formatDuration } from "@/lib/format-duration";
 import { getCurrentStreak } from "@/lib/habit-streak";
 import { getErrorMessage } from "@/services/api/client";
 import AntDesign from "@expo/vector-icons/AntDesign";
-import Octicons from "@expo/vector-icons/Octicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -128,9 +127,9 @@ export default function HabitDetailScreen() {
 								hitSlop={12}
 								className="p-1 active:opacity-60"
 							>
-								<Octicons
-									name="chevron-left"
-									size={30}
+								<AntDesign
+									name="left"
+									size={20}
 									color={isDark ? "#ffffff" : "#000000"}
 								/>
 							</Pressable>
@@ -309,9 +308,7 @@ export default function HabitDetailScreen() {
 															<AntDesign
 																name="delete"
 																size={18}
-																color={
-																	isDark ? "#ffffff" : "#000000"
-																}
+																color={isDark ? "#ffffff" : "#000000"}
 															/>
 														</Button>
 													}
