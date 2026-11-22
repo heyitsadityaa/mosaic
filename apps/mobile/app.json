@@ -41,7 +41,8 @@
           "project": "mosaic",
           "organization": "aditya-prakash"
         }
-      ]
+      ],
+      "@sentry/react-native"
     ],
     "experiments": {
       "typedRoutes": true,
