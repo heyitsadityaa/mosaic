@@ -32,6 +32,7 @@ yarn-error.*
 
 # local env files
 .env*.local
+.env.local
 
 # typescript
 *.tsbuildinfo
@@ -42,4 +43,6 @@ example
 /ios
 /android
 
-.env.local
+# Local Expo module Gradle build output
+modules/*/android/.gradle/
+modules/*/android/build/
