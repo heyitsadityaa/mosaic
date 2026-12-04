@@ -457,6 +457,13 @@ interface FlipClockProps
 	countdown?: boolean;
 	/** Runs as an elapsed-time stopwatch instead of a clock or countdown. */
 	stopwatch?: boolean;
+	/**
+	 * Controlled stopwatch elapsed time. When provided, the clock no longer
+	 * owns timestamps or a timer; the caller drives the display.
+	 */
+	elapsedMs?: number;
+	/** Controlled stopwatch running state. */
+	isRunning?: boolean;
 	/** Surface shading treatment for the flipping halves. */
 	shade?: FlipClockShade;
 	targetDate?: Date;
@@ -465,6 +472,10 @@ interface FlipClockProps
 	onRunningChange?: (isRunning: boolean) => void;
 	/** Called when the stopwatch pauses, with the total elapsed time. */
 	onPause?: (elapsedMs: number) => void;
+	/** Controlled-mode request callbacks. */
+	onStart?: () => void;
+	onToggle?: () => void;
+	onReset?: () => void;
 	ref?: Ref<FlipClockHandle>;
 	className?: string;
 }
@@ -504,6 +515,8 @@ function ClockSeparator({ size }: { size?: FlipClockSize }) {
 export default function FlipClock({
 	countdown = false,
 	stopwatch = false,
+	elapsedMs,
+	isRunning,
 	shade = "primary",
 	targetDate,
 	size,
@@ -511,26 +524,34 @@ export default function FlipClock({
 	showDays = "auto",
 	onRunningChange,
 	onPause,
+	onStart,
+	onToggle,
+	onReset,
 	ref,
 	className,
 	...props
 }: FlipClockProps) {
+	const isControlledStopwatch = stopwatch && elapsedMs !== undefined;
 	const startedAtRef = useRef<number | null>(null);
 	const accumulatedRef = useRef(0);
 	const runningRef = useRef(false);
-	const [isRunning, setIsRunning] = useState(false);
+	const [internalIsRunning, setInternalIsRunning] = useState(false);
 	const [time, setTime] = useState<TimeLeft>(() =>
 		stopwatch ? EMPTY_TIME : getTime(countdown, targetDate),
 	);
 
 	const getElapsedMs = useCallback(() => {
+		if (isControlledStopwatch) {
+			return elapsedMs ?? 0;
+		}
+
 		const runningSegment =
 			runningRef.current && startedAtRef.current !== null
 				? Date.now() - startedAtRef.current
 				: 0;
 
 		return accumulatedRef.current + runningSegment;
-	}, []);
+	}, [elapsedMs, isControlledStopwatch]);
 
 	const updateDisplay = useCallback(() => {
 		const nextTime = splitDuration(getElapsedMs());
@@ -542,22 +563,32 @@ export default function FlipClock({
 	const setRunning = useCallback(
 		(nextRunning: boolean) => {
 			runningRef.current = nextRunning;
-			setIsRunning(nextRunning);
+			setInternalIsRunning(nextRunning);
 			onRunningChange?.(nextRunning);
 		},
 		[onRunningChange],
 	);
 
 	const start = useCallback(() => {
+		if (isControlledStopwatch) {
+			onStart?.();
+			return;
+		}
+
 		if (runningRef.current) {
 			return;
 		}
 
 		startedAtRef.current = Date.now();
 		setRunning(true);
-	}, [setRunning]);
+	}, [isControlledStopwatch, onStart, setRunning]);
 
 	const pause = useCallback(() => {
+		if (isControlledStopwatch) {
+			onPause?.(elapsedMs ?? 0);
+			return;
+		}
+
 		if (!runningRef.current) {
 			return;
 		}
@@ -570,17 +601,39 @@ export default function FlipClock({
 		setRunning(false);
 		updateDisplay();
 		onPause?.(accumulatedRef.current);
-	}, [onPause, setRunning, updateDisplay]);
+	}, [
+		elapsedMs,
+		isControlledStopwatch,
+		onPause,
+		setRunning,
+		updateDisplay,
+	]);
 
 	const toggle = useCallback(() => {
+		if (isControlledStopwatch) {
+			if (onToggle) {
+				onToggle();
+			} else if (isRunning) {
+				pause();
+			} else {
+				start();
+			}
+			return;
+		}
+
 		if (runningRef.current) {
 			pause();
 		} else {
 			start();
 		}
-	}, [pause, start]);
+	}, [isControlledStopwatch, isRunning, onToggle, pause, start]);
 
 	const reset = useCallback(() => {
+		if (isControlledStopwatch) {
+			onReset?.();
+			return;
+		}
+
 		accumulatedRef.current = 0;
 		startedAtRef.current = null;
 
@@ -589,7 +642,7 @@ export default function FlipClock({
 		}
 
 		setTime(EMPTY_TIME);
-	}, [setRunning]);
+	}, [isControlledStopwatch, onReset, setRunning]);
 
 	useImperativeHandle(
 		ref,
@@ -613,28 +666,36 @@ export default function FlipClock({
 	}, [countdown, stopwatch, targetDate]);
 
 	useEffect(() => {
-		if (!stopwatch || !isRunning) {
+		if (
+			!stopwatch ||
+			isControlledStopwatch ||
+			!internalIsRunning
+		) {
 			return;
 		}
 
 		const timer = setInterval(updateDisplay, 250);
 
 		return () => clearInterval(timer);
-	}, [isRunning, stopwatch, updateDisplay]);
+	}, [internalIsRunning, isControlledStopwatch, stopwatch, updateDisplay]);
 
-	const daysString = String(time.days).padStart(3, "0");
-	const hoursString = String(time.hours).padStart(2, "0");
-	const minutesString = String(time.minutes).padStart(2, "0");
-	const secondsString = String(time.seconds).padStart(2, "0");
+	const displayedTime = isControlledStopwatch
+		? splitDuration(elapsedMs ?? 0)
+		: time;
+	const daysString = String(displayedTime.days).padStart(3, "0");
+	const hoursString = String(displayedTime.hours).padStart(2, "0");
+	const minutesString = String(displayedTime.minutes).padStart(2, "0");
+	const secondsString = String(displayedTime.seconds).padStart(2, "0");
 	const shouldShowDays =
 		!stopwatch &&
 		countdown &&
-		(showDays === "always" || (showDays === "auto" && time.days > 0));
+		(showDays === "always" ||
+			(showDays === "auto" && displayedTime.days > 0));
 	const accessibilityLabel = stopwatch
-		? `${time.hours} hours, ${time.minutes} minutes, ${time.seconds} seconds elapsed`
+		? `${displayedTime.hours} hours, ${displayedTime.minutes} minutes, ${displayedTime.seconds} seconds elapsed`
 		: countdown
-			? `${time.days} days, ${time.hours} hours, ${time.minutes} minutes, ${time.seconds} seconds remaining`
-			: `${time.hours} hours, ${time.minutes} minutes, ${time.seconds} seconds`;
+			? `${displayedTime.days} days, ${displayedTime.hours} hours, ${displayedTime.minutes} minutes, ${displayedTime.seconds} seconds remaining`
+			: `${displayedTime.hours} hours, ${displayedTime.minutes} minutes, ${displayedTime.seconds} seconds`;
 
 	return (
 		<View

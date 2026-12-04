@@ -1,6 +1,7 @@
 import "../global.css";
 
 import { AppThemeProvider } from "@/components/app-theme-provider";
+import { FocusOverlayProvider } from "@/components/focus-overlay/focus-overlay-provider";
 import { authClient } from "@/lib/auth";
 import { queryClient } from "@/lib/query-client";
 import { PortalHost } from "@rn-primitives/portal";
@@ -9,6 +10,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import * as Sentry from "@sentry/react-native";
 
@@ -63,18 +65,21 @@ export default function RootLayout() {
 	}
 
 	return (
-		<AppThemeProvider>
-			<QueryClientProvider client={queryClient}>
-				<Stack screenOptions={{ headerShown: false }}>
-					<Stack.Protected guard={!resolved || !session}>
-						<Stack.Screen name="index" />
-					</Stack.Protected>
-					<Stack.Protected guard={!resolved || Boolean(session)}>
-						<Stack.Screen name="(authenticated)" />
-					</Stack.Protected>
-				</Stack>
-				<PortalHost />
-			</QueryClientProvider>
-		</AppThemeProvider>
+		<GestureHandlerRootView style={{ flex: 1 }}>
+			<AppThemeProvider>
+				<QueryClientProvider client={queryClient}>
+					<Stack screenOptions={{ headerShown: false }}>
+						<Stack.Protected guard={!resolved || !session}>
+							<Stack.Screen name="index" />
+						</Stack.Protected>
+						<Stack.Protected guard={!resolved || Boolean(session)}>
+							<Stack.Screen name="(authenticated)" />
+						</Stack.Protected>
+					</Stack>
+					<FocusOverlayProvider />
+					<PortalHost />
+				</QueryClientProvider>
+			</AppThemeProvider>
+		</GestureHandlerRootView>
 	);
 }

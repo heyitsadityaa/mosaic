@@ -2,8 +2,8 @@ import { useGetHeatmapHabit } from "@/hooks/habit/useGetHeatmapHabit";
 import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
 import { getErrorMessage } from "@/services/api/client";
 import type { Habit } from "@/services/api/habits";
+import { useFocusSessionStore } from "@/stores/focus-session-store";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { HabitHeatmap, HabitHeatmapSkeleton } from "./habit-heatmap";
 import { HabitSettingsDialog } from "./habit-settings-dialog";
@@ -35,7 +35,10 @@ function HabitCardSkeleton() {
 
 function ActiveHabitCard({ habit }: { habit: Habit }) {
 	const router = useRouter();
-	const [isRunning, setIsRunning] = useState(false);
+	const session = useFocusSessionStore((state) => state.session);
+	const toggleHabit = useFocusSessionStore((state) => state.toggleHabit);
+	const isActive = session?.habitId === habit.id;
+	const isRunning = isActive && session?.segmentStartedAt != null;
 	const {
 		data: heatmap,
 		isPending,
@@ -72,7 +75,10 @@ function ActiveHabitCard({ habit }: { habit: Habit }) {
 							<PlayPauseButton
 								size={10}
 								isRunning={isRunning}
-								onPress={() => setIsRunning((value) => !value)}
+								stopPropagation
+								onPress={() =>
+									toggleHabit({ id: habit.id, name: habit.name })
+								}
 							/>
 						</View>
 					</View>

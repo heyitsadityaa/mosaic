@@ -1,6 +1,6 @@
 import { useAppTheme } from "@/components/app-theme-provider";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
-import FlipClock, { type FlipClockHandle } from "@/components/flip-clock";
+import FlipClock from "@/components/flip-clock";
 import { HabitHeatmap, HabitHeatmapSkeleton } from "@/components/habit-heatmap";
 import { HabitSettingsDialog } from "@/components/habit-settings-dialog";
 import { PlayPauseButton } from "@/components/play-pause-button";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import { useCreateEntry } from "@/hooks/entries/useCreateEntry";
+import { useFocusElapsed } from "@/hooks/focus/use-focus-elapsed";
 import { useDeleteEntry } from "@/hooks/entries/useDeleteEntry";
 import { useListEntry } from "@/hooks/entries/useListEntry";
 import { useGetHabit } from "@/hooks/habit/useGetHabit";
@@ -16,9 +16,9 @@ import { useGetHeatmapHabit } from "@/hooks/habit/useGetHeatmapHabit";
 import { formatDuration } from "@/lib/format-duration";
 import { getCurrentStreak } from "@/lib/habit-streak";
 import { getErrorMessage } from "@/services/api/client";
+import { useFocusSessionStore } from "@/stores/focus-session-store";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -33,10 +33,11 @@ function formatTime(value: string) {
 export default function HabitDetailScreen() {
 	const { isDark } = useAppTheme();
 	const router = useRouter();
-	const flipClockRef = useRef<FlipClockHandle>(null);
-	const [isStopwatchRunning, setIsStopwatchRunning] = useState(false);
 	const { id } = useLocalSearchParams<{ id?: string | string[] }>();
 	const habitId = Array.isArray(id) ? id[0] : id;
+	const { isRunning, elapsedMs } = useFocusElapsed(habitId);
+	const saveError = useFocusSessionStore((state) => state.saveError);
+	const toggleHabit = useFocusSessionStore((state) => state.toggleHabit);
 
 	const {
 		data: habit,
@@ -58,7 +59,6 @@ export default function HabitDetailScreen() {
 		isError: isEntriesError,
 		error: entriesError,
 	} = useListEntry(habitId ?? "");
-	const createEntry = useCreateEntry();
 	const deleteEntry = useDeleteEntry();
 
 	const streak = getCurrentStreak(heatmapData ?? []);
@@ -77,20 +77,6 @@ export default function HabitDetailScreen() {
 		}
 	};
 
-	const handleStopwatchPause = (elapsedMs: number) => {
-		// Pausing ends the session; return the display to zero immediately.
-		flipClockRef.current?.reset();
-
-		if (!habitId) return;
-
-		const durationSecs = Math.floor(elapsedMs / 1000);
-
-		// The API requires an integer >= 1.
-		if (durationSecs < 1) return;
-
-		createEntry.mutate({ habitId, input: { durationSecs } });
-	};
-
 	const handleDelete = (entryId: string) => {
 		if (!habitId) return;
 		if (!entryId) return;
@@ -99,14 +85,12 @@ export default function HabitDetailScreen() {
 	};
 
 	const handlePlayPause = () => {
-		if (isStopwatchRunning) {
-			flipClockRef.current?.pause();
-			return;
-		}
+		if (!habitId) return;
 
-		// Pausing already reset the clock; just clear any previous save error.
-		createEntry.reset();
-		flipClockRef.current?.start();
+		toggleHabit({
+			id: habitId,
+			name: habit?.name ?? "Focus session",
+		});
 	};
 
 	if (!habitId) return <Text>Invalid habit ID.</Text>;
@@ -205,23 +189,22 @@ export default function HabitDetailScreen() {
 
 							<PlayPauseButton
 								size={14}
-								isRunning={isStopwatchRunning}
+								isRunning={isRunning}
 								onPress={handlePlayPause}
 							/>
 						</View>
 
 						<View className="my-8">
 							<FlipClock
-								ref={flipClockRef}
 								stopwatch
+								elapsedMs={elapsedMs}
+								isRunning={isRunning}
 								shade="primary"
 								size="sm"
-								onPause={handleStopwatchPause}
-								onRunningChange={setIsStopwatchRunning}
 							/>
-							{createEntry.isError && (
+							{saveError && (
 								<Text className="mt-3 text-center font-inter text-xs text-muted-foreground">
-									Could not save session. {getErrorMessage(createEntry.error)}
+									Could not save session. {saveError}
 								</Text>
 							)}
 						</View>
