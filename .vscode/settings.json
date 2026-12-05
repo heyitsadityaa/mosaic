@@ -23,6 +23,33 @@
 	"[typescriptreact]": {
 		"editor.defaultFormatter": "biomejs.biome"
 	},
-	"java.compile.nullAnalysis.mode": "automatic",
-	"java.configuration.updateBuildConfiguration": "automatic"
+	"java.import.gradle.enabled": false,
+	"java.autobuild.enabled": false,
+	"java.import.exclusions": [
+		"**/node_modules/**",
+		"**/.metadata/**",
+		"**/archetype-resources/**",
+		"**/META-INF/maven/**",
+		"**/apps/mobile/android/**",
+		"**/android/**"
+	],
+	"gradle.autoDetect": "off",
+	"java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx768m -Xms128m -Xlog:disable",
+	"files.watcherExclude": {
+		"**/node_modules/**": true,
+		"**/.git/objects/**": true,
+		"**/.turbo/**": true,
+		"**/.cache/**": true,
+		"**/.next/**": true,
+		"**/coverage/**": true,
+		"**/dist/**": true,
+		"**/build/**": true,
+		"**/.expo/**": true,
+		"**/.gradle/**": true,
+		"**/android/**": true,
+		"**/ios/**": true,
+		"**/Pods/**": true,
+		"**/DerivedData/**": true
+	},
+	"search.followSymlinks": false
 }
