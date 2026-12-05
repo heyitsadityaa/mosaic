@@ -5,10 +5,7 @@ import {
 	type MaterialTopTabNavigationEventMap,
 	type MaterialTopTabNavigationOptions,
 } from "expo-router/js-top-tabs";
-import type {
-	Route,
-	TabNavigationState,
-} from "expo-router/react-navigation";
+import type { Route, TabNavigationState } from "expo-router/react-navigation";
 import { useState } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -66,13 +63,15 @@ function AppTabBar({
 	// Interpolates smoothly in real time as the user drags between screens
 	const translateX = position.interpolate({
 		inputRange: state.routes.map((_route: Route<string>, i: number) => i),
-		outputRange: state.routes.map((_route: Route<string>, i: number) => i * tabWidth),
+		outputRange: state.routes.map(
+			(_route: Route<string>, i: number) => i * tabWidth,
+		),
 		extrapolate: "clamp",
 	});
 
 	return (
 		<View
-			className="border-border bg-background border-t px-6 pt-[14px]"
+			className="border-border bg-background border-t px-4 pt-[14px]"
 			style={{ paddingBottom: Math.max(insets.bottom, 8) }}
 		>
 			<View
@@ -129,7 +128,8 @@ function AppTabBar({
 							<Text
 								allowFontScaling={false}
 								numberOfLines={1}
-								adjustsFontSizeToFit={false}
+								adjustsFontSizeToFit
+								minimumFontScale={0.75}
 								className={`text-center text-[11px] leading-[13px] tracking-[1px] ${
 									focused
 										? "font-inter font-bold text-foreground"
