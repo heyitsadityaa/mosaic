@@ -518,7 +518,9 @@ shows 05 immediately; there is no modal timer screen.
 
 - Boards: `02 Sign in · Light` bg #FFFFFF · `02 Sign in · Dark` bg #000000.
 - Structure (page padding 24): status bar → Brand row (mini mark + wordmark,
-  padding 8px 24px 0) → Copy block (`margin-top:auto`):
+  padding 8px 24px 0) → Illustration (flex 1, centered): 02A Heatmap Horizon,
+  full-bleed to the viewport width and capped at 440px, static and centered →
+  Copy block:
   headline `Sign in or create your account` 30/700 lh36 tracking −0.02em
   max-width 300; sub `Track focus, build streaks, see your year in cells.`
   15/400 lh22 muted max-width 280 margin-top 12 → Actions (padding 40px 24px 0):
@@ -528,12 +530,19 @@ shows 05 immediately; there is no modal timer screen.
 - Google only; no email/password. On failure, show a monochrome error banner
   below the button: `COULDN'T SIGN IN` + `RETRY`.
 
-### 3.2A Illustration studies (not placed) — [DONE]
+### 3.2A Illustration studies (02A placed) — [DONE]
 
 - Fourteen separate 300×300 artboards in the study area below the app screens:
   one sign-in concept plus two directions for each tab, every one in Light + Dark.
 - **Sign in** — **Heatmap Horizon**: 17×13 cell field with a monochrome level
-  wave. This is the only sign-in study kept from the first round.
+  wave. This is the only sign-in study kept from the first round and the only
+  study placed in the app: §3.2 renders it above the sign-in copy.
+  Source board: 300×300, 12px cells with a 2px radius, 4px gaps, inset 16px
+  horizontally and 48px vertically. In the app the field is cropped to its
+  268×204 grid and scaled to the viewport width (capped at 440px), so it runs
+  edge to edge on phones. Empty cells #F0F0F0 light / #151515 dark; lit levels
+  use foreground at 0.28 / 0.6 / 1. Static for now; motion is optional in a
+  later pass.
 - **Habits**:
   1. **Cadence** — full-bleed 1px staff and irregular marks; one solid beat.
   2. **Chain** — overlapping open frames receding diagonally; one solid frame.
@@ -546,8 +555,8 @@ shows 05 immediately; there is no modal timer screen.
 - The previous Mosaic Field, Focus Dial, and Session Stack studies were removed;
   they read as icons rather than illustrations.
 - All boards use named vector primitives, not flattened SVG, and stay monochrome.
-  Motion notes live outside the artboards. Do not place a study on 02, 03, 07,
-  or 08 until one direction is selected.
+  Motion notes live outside the artboards. 02A is placed on 02; do not place the
+  remaining studies on 03, 07, or 08 until one direction is selected.
 
 ### 3.3 Habits dashboard — [DONE]
 
@@ -968,10 +977,13 @@ shows 05 immediately; there is no modal timer screen.
 - Minimize: fullscreen fades; PiP scales 0.96 → 1 + fades in at bottom-right,
   ~180ms after portrait is restored. Timer never resets.
 - Toast: fade/slide up 150ms.
+- Auth illustration (02A Heatmap Horizon): static and centered; no motion for
+  now. Decorative only: no interaction, focus, or announcement.
 - Reduced motion: instant digit swap, no stagger, no dialog/sheet spring, no PiP
   scale; orientation change remains OS-driven.
 - Explicitly rejected: per-cell heatmap stagger (grid fades as one), animated
-  tab indicator, animated chart, custom rotation animation during orientation.
+  tab indicator, animated data chart, custom rotation animation during
+  orientation.
 
 ---
 
@@ -981,8 +993,9 @@ Layout convention: every screen has a Light and a Dark board, 390×844 portrait,
 placed side by side with ~80px gaps. The one exception is **06 Timer
 Fullscreen**, which is 844×390 landscape. Name boards
 `0X Screen · Light` / `0X Screen · Dark` so pairs sort together. The fourteen
-illustration studies are 300×300 and live in a separate area below the screens;
-they are not app screens and are never placed on 02, 03, 07, or 08.
+illustration studies are 300×300 and live in a separate area below the screens.
+02A Heatmap Horizon is also rendered full-bleed and static on 02 Sign in; the
+remaining studies are never placed on 03, 07, or 08.
 Tool-specific node IDs and file references stay in the tool session — this
 file is the source of truth for specs and status only.
 
@@ -1230,7 +1243,7 @@ All resource paths below are under `/api/v1` unless noted; Better Auth lives at
 - [ ] Every habit total shares Deep Work's top line and x=319 right edge.
 - [ ] Dialogs (03A, 04A, 04B) are centered floating cards with sharp corners (radius 0), borderless (contrast against scrim), no grabber, scrim backdrop.
 - [ ] Profile APPEARANCE control selects LIGHT/DARK/SYSTEM per theme.
-- [ ] Illustration studies are separate, monochrome, and not placed on 02, 03, 07, or 08.
+- [x] 02A Heatmap Horizon is placed full-bleed and static on 02 Sign in, monochrome and decorative. The remaining illustration studies stay separate and unplaced.
 - [x] §5 state updated for finished boards.
 
 ---

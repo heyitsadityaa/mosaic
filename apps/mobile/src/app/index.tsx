@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "@/components/app-theme-provider";
+import { HeatmapHorizon } from "@/components/heatmap-horizon";
 import { MiniMark } from "@/components/mini-mark";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
@@ -68,20 +69,27 @@ export default function AuthScreen() {
 				showsVerticalScrollIndicator={false}
 			>
 				<View
-					className="w-full max-w-[390px] flex-1 self-center px-6"
+					className="w-full flex-1"
 					style={{
 						paddingTop: Platform.OS === "web" ? 70 : insets.top + 8,
 						paddingBottom: Platform.OS === "web" ? 0 : insets.bottom,
 					}}
 				>
-					<View className="flex-row items-center mt-6 gap-2">
-						<MiniMark />
-						<Text className="font-inter text-[13px] font-bold leading-4 tracking-[2.08px]">
-							MOSAIC
-						</Text>
+					<View className="w-full max-w-[390px] self-center px-6">
+						<View className="flex-row items-center mt-6 gap-2">
+							<MiniMark />
+							<Text className="font-inter text-[13px] font-bold leading-4 tracking-[2.08px]">
+								MOSAIC
+							</Text>
+						</View>
 					</View>
 
-					<View className="flex-1 justify-end">
+					<View className="grow shrink-0 justify-center">
+						{/* 02A Heatmap Horizon. Comment out the next line to remove it. */}
+						<HeatmapHorizon />
+					</View>
+
+					<View className="w-full max-w-[390px] self-center px-6">
 						<Text
 							aria-level={1}
 							className="font-inter max-w-[300px] text-[30px] font-bold leading-9 tracking-[-0.6px]"
@@ -94,7 +102,7 @@ export default function AuthScreen() {
 						</Text>
 					</View>
 
-					<View className="pt-10">
+					<View className="px-6 pt-10">
 						<Button
 							accessibilityLabel={busy ? "Signing in" : "Continue with Google"}
 							aria-busy={busy}
