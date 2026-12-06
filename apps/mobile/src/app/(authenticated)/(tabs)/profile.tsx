@@ -85,9 +85,7 @@ export default function ProfileScreen() {
 							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								PROVIDER
 							</Text>
-							<Text className="font-inter font-semibold leading-5">
-								Google
-							</Text>
+							<Text className="font-inter font-semibold leading-5">Google</Text>
 						</View>
 
 						<Separator />
@@ -107,9 +105,7 @@ export default function ProfileScreen() {
 							<Text className="text-sm font-inter font-normal text-muted-foreground">
 								WEEK START
 							</Text>
-							<Text className="font-inter font-semibold leading-5">
-								Monday
-							</Text>
+							<Text className="font-inter font-semibold leading-5">Monday</Text>
 						</View>
 
 						<Separator />
@@ -128,13 +124,19 @@ export default function ProfileScreen() {
 							>
 								<TabsList variant="compact">
 									<TabsTrigger value="light" variant="compact">
-										<Text>Light</Text>
+										<Text className="font-inter text-[9px] uppercase tracking-[1px]">
+											Light
+										</Text>
 									</TabsTrigger>
 									<TabsTrigger value="dark" variant="compact">
-										<Text>Dark</Text>
+										<Text className="font-inter text-[9px] uppercase tracking-[1px]">
+											Dark
+										</Text>
 									</TabsTrigger>
 									<TabsTrigger value="system" variant="compact">
-										<Text>System</Text>
+										<Text className="font-inter text-[9px] uppercase tracking-[1px]">
+											System
+										</Text>
 									</TabsTrigger>
 								</TabsList>
 							</Tabs>
