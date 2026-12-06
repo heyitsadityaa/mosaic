@@ -12,71 +12,24 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useAppTheme } from "@/components/app-theme-provider";
+import { HeatmapHorizon } from "@/components/heatmap-horizon";
+import { MiniMark } from "@/components/mini-mark";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { authClient } from "@/lib/auth";
 
 WebBrowser.maybeCompleteAuthSession();
 
 const googleG = require("@/assets/images/google-g.svg");
 
-// Mini mark geometry from DESIGN.md §2.2: an 18px 3×3 mosaic with a 4.8px
-// step, five filled diagonal tiles, and four outlined off-diagonal tiles.
-const MARK_TILE = 4.8;
-const MARK_STEP = 6.6;
-const MARK_OUTLINE_TILE = 4.2;
-const MARK_OUTLINE_INSET = 0.3;
-
-function MiniMark() {
-	return (
-		<View aria-hidden className="h-[18px] w-[18px]">
-			{[0, 1, 2].map((row) =>
-				[0, 1, 2].map((column) => {
-					const filled = row === column || row + column === 2;
-
-					return (
-						<View
-							key={`${row}-${column}`}
-							className={
-								filled ? "absolute bg-foreground" : "absolute border-foreground"
-							}
-							style={{
-								left: column * MARK_STEP + (filled ? 0 : MARK_OUTLINE_INSET),
-								top: row * MARK_STEP + (filled ? 0 : MARK_OUTLINE_INSET),
-								width: filled ? MARK_TILE : MARK_OUTLINE_TILE,
-								height: filled ? MARK_TILE : MARK_OUTLINE_TILE,
-								borderWidth: filled ? 0 : 0.75,
-							}}
-						/>
-					);
-				}),
-			)}
-		</View>
-	);
-}
-
 export default function AuthScreen() {
 	const insets = useSafeAreaInsets();
-	const scheme = useColorScheme();
-	const isDark = scheme === "dark";
+	const { isDark } = useAppTheme();
 	const { data: session, isPending } = authClient.useSession();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const busy = isLoading || isPending;
-
-	// NativeWind reads the dark theme variables from a `dark` class on the web
-	// root. Keep the toggle here so the rest of the app is not affected.
-	useEffect(() => {
-		if (Platform.OS !== "web") {
-			return;
-		}
-
-		const root = document.documentElement;
-		root.classList.toggle("dark", isDark);
-
-		return () => root.classList.remove("dark");
-	}, [isDark]);
 
 	// The root guard unregisters this screen once a session exists, but which
 	// route the navigator falls back to is not guaranteed, so land on the
@@ -116,23 +69,30 @@ export default function AuthScreen() {
 				showsVerticalScrollIndicator={false}
 			>
 				<View
-					className="w-full max-w-[390px] flex-1 self-center px-6"
+					className="w-full flex-1"
 					style={{
 						paddingTop: Platform.OS === "web" ? 70 : insets.top + 8,
 						paddingBottom: Platform.OS === "web" ? 0 : insets.bottom,
 					}}
 				>
-					<View className="flex-row items-center mt-6 gap-2">
-						<MiniMark />
-						<Text className="text-[13px] font-bold leading-4 tracking-[2.08px]">
-							MOSAIC
-						</Text>
+					<View className="w-full max-w-[390px] self-center px-6">
+						<View className="flex-row items-center mt-6 gap-2">
+							<MiniMark />
+							<Text className="font-inter text-[13px] font-bold leading-4 tracking-[2.08px]">
+								MOSAIC
+							</Text>
+						</View>
 					</View>
 
-					<View className="flex-1 justify-end">
+					<View className="grow shrink-0 justify-center">
+						{/* 02A Heatmap Horizon. Comment out the next line to remove it. */}
+						<HeatmapHorizon />
+					</View>
+
+					<View className="w-full max-w-[390px] self-center px-6">
 						<Text
 							aria-level={1}
-							className="max-w-[300px] text-[30px] font-bold leading-9 tracking-[-0.6px]"
+							className="font-inter max-w-[300px] text-[30px] font-bold leading-9 tracking-[-0.6px]"
 							role="heading"
 						>
 							Sign in or create your account
@@ -142,7 +102,7 @@ export default function AuthScreen() {
 						</Text>
 					</View>
 
-					<View className="pt-10">
+					<View className="px-6 pt-10">
 						<Button
 							accessibilityLabel={busy ? "Signing in" : "Continue with Google"}
 							aria-busy={busy}
@@ -175,7 +135,7 @@ export default function AuthScreen() {
 								role="alert"
 							>
 								<View className="flex-1 flex-row items-center gap-2">
-									<Text className="shrink-0 text-[11px] font-bold tracking-[1.32px]">
+									<Text className="font-inter shrink-0 text-[11px] font-bold tracking-[1.32px]">
 										{"COULDN'T SIGN IN"}
 									</Text>
 									<Text
@@ -194,7 +154,7 @@ export default function AuthScreen() {
 									onPress={handleSignIn}
 									role="button"
 								>
-									<Text className="text-[10px] font-bold tracking-[1.2px] underline">
+									<Text className="font-inter text-[10px] font-bold tracking-[1.2px] underline">
 										RETRY
 									</Text>
 								</Pressable>

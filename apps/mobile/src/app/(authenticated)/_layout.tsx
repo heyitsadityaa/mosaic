@@ -1,5 +1,10 @@
-import AppTabs from "@/components/app-tabs";
+import { Stack } from "expo-router";
 
 export default function AuthenticatedLayout() {
-	return <AppTabs />;
+	return (
+		<Stack screenOptions={{ headerShown: false }}>
+			<Stack.Screen name="(tabs)" />
+			<Stack.Screen name="habits/[id]" />
+		</Stack>
+	);
 }

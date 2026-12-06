@@ -11,6 +11,10 @@ module.exports = {
 				ring: "hsl(var(--ring) / <alpha-value>)",
 				background: "hsl(var(--background) / <alpha-value>)",
 				foreground: "hsl(var(--foreground) / <alpha-value>)",
+				heatmap: {
+					empty: "hsl(var(--heatmap-empty) / <alpha-value>)",
+					strong: "hsl(var(--heatmap-strong) / <alpha-value>)",
+				},
 				primary: {
 					DEFAULT: "hsl(var(--primary) / <alpha-value>)",
 					foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
@@ -94,16 +98,9 @@ module.exports = {
 			},
 			fontFamily: {
 				sans: ["Inter-Regular"],
-				"inter-medium": ["Inter-Medium"],
-				"inter-semibold": ["Inter-SemiBold"],
-				"inter-bold": ["Inter-Bold"],
-				"inter-extrabold": ["Inter-ExtraBold"],
+				inter: ["Inter-Regular"],
 				serif: ["Inter-Regular"],
 				mono: ["JetBrainsMono-Regular"],
-				"mono-medium": ["JetBrainsMono-Medium"],
-				"mono-semibold": ["JetBrainsMono-SemiBold"],
-				"mono-bold": ["JetBrainsMono-Bold"],
-				"mono-extrabold": ["JetBrainsMono-ExtraBold"],
 			},
 			letterSpacing: {
 				normal: "var(--tracking-normal)",

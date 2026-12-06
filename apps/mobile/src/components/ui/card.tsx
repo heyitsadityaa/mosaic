@@ -36,7 +36,7 @@ function CardTitle({
 			ref={ref}
 			role="heading"
 			aria-level={3}
-			className={cn("font-inter-semibold text-base leading-none", className)}
+			className={cn("font-inter font-semibold text-base leading-none", className)}
 			{...props}
 		/>
 	);

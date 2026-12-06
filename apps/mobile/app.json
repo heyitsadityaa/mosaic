@@ -33,7 +33,17 @@
 					},
 					"imageWidth": 64
 				}
-			]
+			],
+			[
+				"@sentry/react-native/expo",
+				{
+					"url": "https://sentry.io/",
+					"project": "mosaic",
+					"organization": "aditya-prakash"
+				}
+			],
+			"@sentry/react-native",
+			"./modules/mosaic-overlay/app.plugin.js"
 		],
 		"experiments": {
 			"typedRoutes": true,

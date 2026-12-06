@@ -99,6 +99,12 @@ export type HeatmapCalendarProps = {
 	/** Called when a cell is clicked */
 	onCellClick?: (cell: HeatmapCell) => void;
 
+	/** Key of the cell to visually mark as selected. */
+	selectedKey?: string;
+
+	/** Formats a cell's raw value for its accessibility label. */
+	formatValue?: (value: number) => string;
+
 	/** Tailwind class names for levels 0..N (used when palette is not provided) */
 	levelClassNames?: string[];
 
@@ -159,17 +165,23 @@ function addDays(d: Date, days: number) {
 	return x;
 }
 
-function _toDateKey(date: Date): string {
+function toKey(date: Date): string {
 	const year = date.getFullYear();
 	const month = String(date.getMonth() + 1).padStart(2, "0");
 	const day = String(date.getDate()).padStart(2, "0");
 	return `${year}-${month}-${day}`;
 }
 
-function toKey(d: Date) {
-	// Using UTC ISO date key keeps things stable for demos.
-	// If you want strict local timezone day mapping, swap this to local YYYY-MM-DD generation.
-	return d.toISOString().slice(0, 10);
+function toLocalDate(value: string | Date): Date {
+	if (value instanceof Date) return value;
+
+	// Date-only API values describe a calendar day, not an instant, so parse
+	// them in local time instead of letting Date treat them as UTC midnight.
+	const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+	if (!dateOnly) return new Date(value);
+
+	const [, year, month, day] = dateOnly;
+	return new Date(Number(year), Number(month) - 1, Number(day));
 }
 
 function startOfWeek(d: Date, weekStartsOn: 0 | 1) {
@@ -185,7 +197,7 @@ function levelFromThresholds(value: number, thresholds: number[]) {
 	if (value <= 0) return 0;
 	let level = 0;
 	for (const t of thresholds) {
-		if (value > t) level++;
+		if (value >= t) level++;
 	}
 	return level;
 }
@@ -193,13 +205,15 @@ function levelFromThresholds(value: number, thresholds: number[]) {
 /**
  * Splits the positive values present in `data` into `levelCount - 1` quantile
  * buckets, so the palette is used proportionally regardless of unit/scale.
+ * The first threshold is the minimum positive value, so any activity is
+ * visually distinct from an empty day.
  */
 function quantileThresholds(values: number[], levelCount: number) {
 	const positive = values.filter((v) => v > 0).sort((a, b) => a - b);
 	const bucketCount = Math.max(1, levelCount - 1);
 	if (positive.length === 0) return [] as number[];
 
-	const thresholds: number[] = [];
+	const thresholds: number[] = [positive[0]];
 	for (let i = 1; i < bucketCount; i++) {
 		const idx = Math.min(
 			positive.length - 1,
@@ -260,6 +274,8 @@ export function HeatmapCalendar({
 	cellSize = 12,
 	cellGap = 3,
 	onCellClick,
+	selectedKey,
+	formatValue,
 	levelClassNames,
 	palette,
 	scale = "fixed",
@@ -335,7 +351,7 @@ export function HeatmapCalendar({
 	const valueMap = React.useMemo(() => {
 		const map = new Map<string, { value: number; meta?: unknown }>();
 		for (const item of data) {
-			const d = typeof item.date === "string" ? new Date(item.date) : item.date;
+			const d = toLocalDate(item.date);
 			const key = toKey(d);
 
 			const prev = map.get(key);
@@ -494,7 +510,7 @@ export function HeatmapCalendar({
 			{title || yearSelectorCfg ? (
 				<View className="flex-row items-center justify-between gap-2">
 					{title ? (
-						<Text className="font-inter-semibold text-base text-card-foreground">
+						<Text className="font-inter font-semibold text-base text-card-foreground">
 							{title}
 						</Text>
 					) : (
@@ -530,7 +546,7 @@ export function HeatmapCalendar({
 											<Text
 												className={cn(
 													"text-sm text-popover-foreground",
-													option === currentYear && "font-inter-semibold",
+													option === currentYear && "font-inter font-semibold",
 												)}
 											>
 												{option}
@@ -547,7 +563,10 @@ export function HeatmapCalendar({
 			<ScrollView
 				horizontal
 				showsHorizontalScrollIndicator={false}
-				contentContainerStyle={{ gap: 16 }}
+				contentContainerStyle={{
+					gap: 16,
+					flexDirection: placement === "bottom" ? "column" : "row",
+				}}
 			>
 				<View className={cn("shrink-0", axisCfg.className)}>
 					{showAxis && showMonths ? (
@@ -617,23 +636,28 @@ export function HeatmapCalendar({
 										const levelClassName =
 											levels[clampLevel(cell.level, levels.length)];
 										const inactive = cell.disabled || cell.future;
+										const isSelected = selectedKey === cell.key && !inactive;
+										const formattedValue = formatValue
+											? formatValue(cell.value)
+											: `${cell.value} ${
+													cell.value === 1 ? "event" : "events"
+												}`;
 										const label = cell.disabled
 											? "Outside range"
 											: cell.future
 												? `${cell.label}: Upcoming`
-												: `${cell.label}: ${cell.value} ${
-														cell.value === 1 ? "event" : "events"
-													}`;
+												: `${cell.label}: ${formattedValue}`;
 
 										return (
 											<Pressable
 												key={cell.key}
-												disabled={inactive}
+												disabled={inactive || !onCellClick}
 												onPress={() => onCellClick?.(cell)}
 												className={cn(
 													"rounded-sm",
 													!palette?.length && levelClassName,
 													inactive && "opacity-30",
+													isSelected && "border-2 border-foreground",
 												)}
 												style={{
 													width: cellSize,
@@ -641,10 +665,15 @@ export function HeatmapCalendar({
 													...(bgStyleForLevel(cell.level, palette) ?? {}),
 												}}
 												accessible
-												accessibilityRole="button"
+												accessibilityRole={onCellClick ? "button" : undefined}
 												accessibilityLabel={label}
+												accessibilityState={
+													isSelected ? { selected: true } : undefined
+												}
 												accessibilityHint={
-													inactive ? undefined : "Shows activity details"
+													inactive || !onCellClick
+														? undefined
+														: "Shows activity details"
 												}
 											/>
 										);

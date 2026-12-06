@@ -21,6 +21,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.13",
+		"@expo/config-plugins": "~57.0.13",
 		"husky": "^9.1.7",
 		"turbo": "latest",
 		"typescript": "^7.0.2"

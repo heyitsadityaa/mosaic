@@ -470,10 +470,10 @@ ground-contrast.
 - Overflow glyph: three 4px dots vertical, 18px, ink/chalk.
 - Opens the Habit settings dialog (§3.7), which contains the name field and the
   archive action. There is no separate overflow menu.
-- `ARCHIVE HABIT` is a 342×52 sharp outlined destructive row; its confirmation
-  dialog uses the title `ARCHIVE DEEP WORK?`, body “History is kept, but the
-  habit disappears from your dashboard. Restore is not available in Phase 1.”
-  Actions: `CANCEL` outlined, `ARCHIVE` filled.
+- `ARCHIVE HABIT` is a 342×52 sharp outlined destructive row; tapping it
+  archives immediately — there is no confirmation step. The caption reads
+  “History is kept, but the habit disappears from your dashboard. Restore is
+  not available in Phase 1.”
 - Delete session confirmation: `DELETE THIS SESSION?` centered dialog with `CANCEL` /
   `DELETE SESSION`.
 
@@ -518,7 +518,9 @@ shows 05 immediately; there is no modal timer screen.
 
 - Boards: `02 Sign in · Light` bg #FFFFFF · `02 Sign in · Dark` bg #000000.
 - Structure (page padding 24): status bar → Brand row (mini mark + wordmark,
-  padding 8px 24px 0) → Copy block (`margin-top:auto`):
+  padding 8px 24px 0) → Illustration (flex 1, centered): 02A Heatmap Horizon,
+  full-bleed to the viewport width and capped at 440px, static and centered →
+  Copy block:
   headline `Sign in or create your account` 30/700 lh36 tracking −0.02em
   max-width 300; sub `Track focus, build streaks, see your year in cells.`
   15/400 lh22 muted max-width 280 margin-top 12 → Actions (padding 40px 24px 0):
@@ -528,12 +530,19 @@ shows 05 immediately; there is no modal timer screen.
 - Google only; no email/password. On failure, show a monochrome error banner
   below the button: `COULDN'T SIGN IN` + `RETRY`.
 
-### 3.2A Illustration studies (not placed) — [DONE]
+### 3.2A Illustration studies (02A placed) — [DONE]
 
 - Fourteen separate 300×300 artboards in the study area below the app screens:
   one sign-in concept plus two directions for each tab, every one in Light + Dark.
 - **Sign in** — **Heatmap Horizon**: 17×13 cell field with a monochrome level
-  wave. This is the only sign-in study kept from the first round.
+  wave. This is the only sign-in study kept from the first round and the only
+  study placed in the app: §3.2 renders it above the sign-in copy.
+  Source board: 300×300, 12px cells with a 2px radius, 4px gaps, inset 16px
+  horizontally and 48px vertically. In the app the field is cropped to its
+  268×204 grid and scaled to the viewport width (capped at 440px), so it runs
+  edge to edge on phones. Empty cells #F0F0F0 light / #151515 dark; lit levels
+  use foreground at 0.28 / 0.6 / 1. Static for now; motion is optional in a
+  later pass.
 - **Habits**:
   1. **Cadence** — full-bleed 1px staff and irregular marks; one solid beat.
   2. **Chain** — overlapping open frames receding diagonally; one solid frame.
@@ -546,8 +555,8 @@ shows 05 immediately; there is no modal timer screen.
 - The previous Mosaic Field, Focus Dial, and Session Stack studies were removed;
   they read as icons rather than illustrations.
 - All boards use named vector primitives, not flattened SVG, and stay monochrome.
-  Motion notes live outside the artboards. Do not place a study on 02, 03, 07,
-  or 08 until one direction is selected.
+  Motion notes live outside the artboards. 02A is placed on 02; do not place the
+  remaining studies on 03, 07, or 08 until one direction is selected.
 
 ### 3.3 Habits dashboard — [DONE]
 
@@ -714,7 +723,7 @@ shows 05 immediately; there is no modal timer screen.
   3. Divider + `ARCHIVE HABIT` 302×52 sharp outlined destructive row (margin-top 16).
   4. Caption (padding 12px 20px 20px): `History is kept, but the habit disappears from your dashboard.
      Restore is not available in Phase 1.` 12/400 muted.
-  5. Confirmation dialog per §2.18: `ARCHIVE DEEP WORK?` + `CANCEL` / `ARCHIVE`.
+  5. No archive confirmation: tapping `ARCHIVE HABIT` archives immediately.
 - Data:
   - `PATCH /api/v1/habits/:id` `{ name }` → 204
   - `DELETE /api/v1/habits/:id` → 204 (soft archive)
@@ -902,6 +911,44 @@ shows 05 immediately; there is no modal timer screen.
 - Dark inversions: ring avatar inner inverts; rows/lines invert; sign-out
   border chalk.
 
+### 3.12 Offline states — [DONE]
+
+- Boards: `09 Offline · Light` bg #FFFFFF · `09 Offline · Dark` bg #000000
+  (cold start, blocking); `10 Offline · Light` bg #FFFFFF · `10 Offline · Dark`
+  bg #000000 (in-app strip over the Habits dashboard).
+- **09 — opened offline.** No tab bar: there is no persisted cache on cold
+  start, so a dashboard would be dishonest. Structure: status bar → Brand row
+  (mini mark + wordmark, padding 8px 24px 0) → centered block (page padding 24,
+  width 342): `You're offline` 30/700 lh36 tracking −0.02em; body `MOSAIC
+  can't reach the server. Check your connection and try again.` 15/400 lh22
+  muted max-width 300 margin-top 12; `TRY AGAIN` sharp filled 342×56 11/700
+  tracking 0.1em margin-top 32; caption `Your habits are safe. Focus sessions
+  can't be saved until you're back online.` 12/400 lh16 muted max-width 300
+  margin-top 16 → home indicator. No illustration, network icon, scrim, or new
+  color.
+- **10 — connection lost while using the app.** Base: `03 Habits` with cached
+  content kept. Persistent strip directly under the status bar: 390×36, ground
+  fill, 1px bottom rule `--color-line-light` [dark: `--color-line-dark`];
+  padding 0 24; left 6×6 outlined square + `OFFLINE · SAVED DATA` 11/700 caps
+  tracking 0.1em; right `RETRY` 10/700 caps tracking 0.1em underlined. Content
+  shifts down 40px; tab bar and home indicator stay pinned. No scrim, modal,
+  skeleton, or toast for the state itself. Same strip on Habit detail,
+  Analytics, and Profile; hidden behind dialogs/sheets and absent in Fullscreen.
+- Behavior:
+  - Reads: cached content stays visible; retry refetches active queries. The
+    strip disappears only after a successful refetch, not merely when the
+    network returns.
+  - Writes: fail with a monochrome message, e.g. `CAN'T SAVE WHILE OFFLINE`.
+    No auto-sync queue and no success promise.
+  - Timer: starts and runs locally offline. On end, the save fails; reuse the
+    existing failure banner with `RETRY`, keep the duration, keep the duplicate
+    warning.
+  - New habit / edit / archive / sign out: the request fails; dialogs stay open.
+  - Fullscreen: no strip; append `· OFFLINE` to `STARTED 9:41` in the same
+    11/400 muted style, or rely on the save-failure banner.
+- Dark inversions: ground #000000, chalk text and square, `--color-muted-dark`
+  #9B9B9B, strip rule #1F1F1F, button chalk with ink label.
+
 ### 3.13 Component spec board — [TODO, optional]
 
 - 720px-wide board documenting:
@@ -930,10 +977,13 @@ shows 05 immediately; there is no modal timer screen.
 - Minimize: fullscreen fades; PiP scales 0.96 → 1 + fades in at bottom-right,
   ~180ms after portrait is restored. Timer never resets.
 - Toast: fade/slide up 150ms.
+- Auth illustration (02A Heatmap Horizon): static and centered; no motion for
+  now. Decorative only: no interaction, focus, or announcement.
 - Reduced motion: instant digit swap, no stagger, no dialog/sheet spring, no PiP
   scale; orientation change remains OS-driven.
 - Explicitly rejected: per-cell heatmap stagger (grid fades as one), animated
-  tab indicator, animated chart, custom rotation animation during orientation.
+  tab indicator, animated data chart, custom rotation animation during
+  orientation.
 
 ---
 
@@ -943,8 +993,9 @@ Layout convention: every screen has a Light and a Dark board, 390×844 portrait,
 placed side by side with ~80px gaps. The one exception is **06 Timer
 Fullscreen**, which is 844×390 landscape. Name boards
 `0X Screen · Light` / `0X Screen · Dark` so pairs sort together. The fourteen
-illustration studies are 300×300 and live in a separate area below the screens;
-they are not app screens and are never placed on 02, 03, 07, or 08.
+illustration studies are 300×300 and live in a separate area below the screens.
+02A Heatmap Horizon is also rendered full-bleed and static on 02 Sign in; the
+remaining studies are never placed on 03, 07, or 08.
 Tool-specific node IDs and file references stay in the tool session — this
 file is the source of truth for specs and status only.
 
@@ -962,6 +1013,8 @@ file is the source of truth for specs and status only.
 | 06 Timer Fullscreen | 06 Timer Fullscreen · Light + Dark — 844×390 | DONE |
 | 07 Analytics | 07 Analytics · Light + Dark | DONE |
 | 08 Profile | 08 Profile · Light + Dark | DONE |
+| 09 Offline (cold start) | 09 Offline · Light + Dark | DONE |
+| 10 Offline (in-app) | 10 Offline · Light + Dark | DONE |
 | Component spec board | 720px-wide board | TODO (optional) |
 
 Build order:
@@ -971,7 +1024,8 @@ Build order:
 3. 04 Habit detail + 04A Today edit dialog + 04B Habit settings dialog.
 4. 05 Minimized PiP + 06 Fullscreen landscape.
 5. 07 Analytics + 08 Profile.
-6. Component spec board (optional).
+6. 09 Offline cold start + 10 Offline in-app strip.
+7. Component spec board (optional).
 
 ---
 
@@ -999,15 +1053,19 @@ locked. · ENDED 11:31 · ENDED 08:40 · SESSION UPDATED · SESSION DELETED ·
 DELETE SESSION · DELETE THIS SESSION? · NO SESSIONS TODAY · START A FOCUS
 SESSION.
 
-HABIT SETTINGS · SAVE · HABIT RENAMED · ARCHIVE HABIT · ARCHIVE DEEP WORK? ·
+HABIT SETTINGS · SAVE · HABIT RENAMED · ARCHIVE HABIT ·
 History is kept, but the habit disappears from your dashboard. Restore is not
-available in Phase 1. · CANCEL · ARCHIVE · THIS SESSION IS LOCKED. ONLY TODAY
+available in Phase 1. · THIS SESSION IS LOCKED. ONLY TODAY
 CAN BE EDITED.
 
 PROVIDER · Google · TIMEZONE · Asia/Kolkata · WEEK STARTS · Monday ·
 APPEARANCE · LIGHT · DARK · SYSTEM ·
 Appearance is editable. Timezone changes and more providers come later. ·
 SIGN OUT · NO DATA FOR THIS PERIOD · LOG A SESSION.
+
+You're offline · MOSAIC can't reach the server. Check your connection and try
+again. · TRY AGAIN · Your habits are safe. Focus sessions can't be saved until
+you're back online. · OFFLINE · SAVED DATA · CAN'T SAVE WHILE OFFLINE.
 
 No `4H GOAL`, no `CELLS`, no `STOPWATCH`, no `CURRENT SESSION` aggregate.
 
@@ -1185,7 +1243,7 @@ All resource paths below are under `/api/v1` unless noted; Better Auth lives at
 - [ ] Every habit total shares Deep Work's top line and x=319 right edge.
 - [ ] Dialogs (03A, 04A, 04B) are centered floating cards with sharp corners (radius 0), borderless (contrast against scrim), no grabber, scrim backdrop.
 - [ ] Profile APPEARANCE control selects LIGHT/DARK/SYSTEM per theme.
-- [ ] Illustration studies are separate, monochrome, and not placed on 02, 03, 07, or 08.
+- [x] 02A Heatmap Horizon is placed full-bleed and static on 02 Sign in, monochrome and decorative. The remaining illustration studies stay separate and unplaced.
 - [x] §5 state updated for finished boards.
 
 ---

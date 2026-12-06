@@ -65,7 +65,7 @@ const buttonVariants = cva(
 
 const buttonTextVariants = cva(
 	cn(
-		"text-foreground text-base leading-[19.2px] font-semibold",
+		"font-inter text-foreground text-base leading-[19.2px] font-semibold",
 		Platform.select({ web: "pointer-events-none transition-colors" }),
 	),
 	{

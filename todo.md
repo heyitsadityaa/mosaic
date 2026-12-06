@@ -53,5 +53,12 @@
 - [ ] Review the unrelated config/dependency changes: `biome.json` `organizeImports: "off"`, unused `tailwindcss-animate`, `pnpm-workspace.yaml` `onlyBuiltDependencies`, and the redundant direct `react-native-css-interop` dependency.
 - [ ] Sign-in polish: use theme tokens for the `ActivityIndicator`, friendly error copy instead of `Failed to fetch`, a `RETRYING…` state for the retry action, and remove the `sm:h-14` Button size workaround.
 - [ ] Clean up `apps/mobile/src/app/(authenticated)` and `apps/mobile/src/components`: migrate the remaining screens from `ThemedText`/`ThemedView` and legacy `Colors` to the NativeWind theme tokens; remove stale or unused routes/components and delete starter/demo components that are no longer required (e.g., `animated-icon*`, `hint-row`, `web-badge`, `external-link`, `ui/collapsible`), while keeping shared UI that is still used. Also remove `components.json` if the shadcn CLI is not part of the workflow.
+- [ ] Use sentry logging, monitoring and observability.
+- [ ] Use Zustand for state management.
+- [ ] [complete-guide-building-a-floating-bubble-overlay-in-expo-bare-workflow](https://medium.com/@robertsteeve789/complete-guide-building-a-floating-bubble-overlay-in-expo-bare-workflow-54a2fb4b7b8a)
 
 ## In `@package/mobile-ui`
+
+## In `@package/api-types`
+
+- [ ] Create and Setup this package for types sharing between the packages and apps.
