@@ -1,6 +1,5 @@
 package com.mosaic.mobile.overlay
 
-import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -29,10 +28,8 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
-import java.util.UUID
 import kotlin.math.roundToInt
 
 class OverlayService : Service() {
@@ -116,10 +113,8 @@ class OverlayService : Service() {
     ensureForeground()
 
     when (action) {
-      ACTION_PAUSE -> pauseSession()
-      ACTION_RESUME -> resumeSession()
-      ACTION_CLOSE -> {
-        closeSession()
+      ACTION_STOP -> {
+        stopSession()
         return START_NOT_STICKY
       }
 
@@ -150,7 +145,7 @@ class OverlayService : Service() {
       // event cannot be delivered before the process dies.
       OverlayEventBus.emit(
         mapOf(
-          "action" to "close",
+          "action" to "stop",
           "segment" to segment.toMap(),
         ),
       )
@@ -184,72 +179,7 @@ class OverlayService : Service() {
     // the ticker only drives the on-screen overlay.
   }
 
-  private fun pauseSession() {
-    val current = session ?: storage.getSession() ?: return
-
-    if (!current.isRunning) {
-      return
-    }
-
-    val now = System.currentTimeMillis()
-    val startedAt = current.segmentStartedAt ?: return
-    val elapsedMs = (now - startedAt).coerceAtLeast(0L)
-    val segment = finalizeSegment(current, now)
-    val next = current.copy(
-      segmentStartedAt = null,
-      pausedElapsedMs = elapsedMs,
-    )
-
-    session = next
-    storage.setSession(next)
-    segment?.let { storage.addPendingSegment(it) }
-
-    renderOverlay()
-    updateNotification()
-
-    OverlayEventBus.emit(
-      mapOf(
-        "action" to "pause",
-        "habitId" to next.habitId,
-        "habitName" to next.habitName,
-        "segmentId" to next.segmentId,
-        "segment" to segment?.toMap(),
-        "elapsedMs" to elapsedMs,
-      ),
-    )
-  }
-
-  private fun resumeSession() {
-    val current = session ?: storage.getSession() ?: return
-
-    if (current.isRunning) {
-      return
-    }
-
-    val now = System.currentTimeMillis()
-    val next = current.copy(
-      segmentId = newSegmentId(),
-      segmentStartedAt = now,
-      pausedElapsedMs = 0L,
-    )
-
-    session = next
-    storage.setSession(next)
-    renderOverlay()
-    updateNotification()
-
-    OverlayEventBus.emit(
-      mapOf(
-        "action" to "resume",
-        "habitId" to next.habitId,
-        "habitName" to next.habitName,
-        "segmentId" to next.segmentId,
-        "resumedAt" to now,
-      ),
-    )
-  }
-
-  private fun closeSession() {
+  private fun stopSession() {
     val current = session ?: storage.getSession()
     val segment = current?.let {
       finalizeSegment(it, System.currentTimeMillis())
@@ -263,7 +193,7 @@ class OverlayService : Service() {
 
     OverlayEventBus.emit(
       mapOf(
-        "action" to "close",
+        "action" to "stop",
         "segment" to segment?.toMap(),
       ),
     )
@@ -287,36 +217,16 @@ class OverlayService : Service() {
     }
   }
 
-  @SuppressLint("MissingPermission")
-  private fun updateNotification() {
-    val current = session ?: return
-
-    runCatching {
-      NotificationManagerCompat.from(this).notify(
-        NOTIFICATION_ID,
-        buildNotification(current),
-      )
-    }
-  }
-
   private fun buildNotification(current: FocusSession): Notification {
-    val now = System.currentTimeMillis()
-    val isRunning = current.isRunning
     val title = current.habitName.ifBlank { "Focus session" }
-    val elapsedMs = current.elapsedMs(now)
-    val text = if (isRunning) {
-      "Focus session in progress"
-    } else {
-      "${formatElapsed(elapsedMs)} paused"
-    }
-    // While running, the notification's time field is a native Chronometer
-    // anchored at the segment start. SystemUI ticks it every second without
-    // the service reposting, so the elapsed time does not appear to jump
-    // only when the shade is opened.
+    // The notification's time field is a native Chronometer anchored at the
+    // segment start. SystemUI ticks it every second without the service
+    // reposting, so the elapsed time does not appear to jump only when the
+    // shade is opened.
     val builder = NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_focus_timer)
       .setContentTitle(title)
-      .setContentText(text)
+      .setContentText("Focus session in progress")
       .setContentIntent(
         PendingIntent.getActivity(
           this,
@@ -328,24 +238,16 @@ class OverlayService : Service() {
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setSilent(true)
-      .setShowWhen(isRunning)
-      .setWhen(if (isRunning) now - elapsedMs else 0L)
-      .setUsesChronometer(isRunning)
+      .setShowWhen(true)
+      .setWhen(current.startedAt)
+      .setUsesChronometer(true)
       .setCategory(NotificationCompat.CATEGORY_SERVICE)
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .addAction(
-        if (isRunning) R.drawable.ic_focus_pause else R.drawable.ic_focus_play,
-        if (isRunning) "Pause" else "Resume",
-        servicePendingIntent(
-          if (isRunning) ACTION_PAUSE else ACTION_RESUME,
-          1,
-        ),
-      )
-      .addAction(
         R.drawable.ic_focus_stop,
         "Stop",
-        servicePendingIntent(ACTION_CLOSE, 2),
+        servicePendingIntent(ACTION_STOP, 1),
       )
 
     return builder.build()
@@ -483,7 +385,6 @@ class OverlayService : Service() {
     val muted = parseColor(theme.mutedForeground, Color.LTGRAY)
     val accent = parseColor(theme.accent, Color.WHITE)
     val accentForeground = parseColor(theme.accentForeground, Color.BLACK)
-    val isRunning = current.isRunning
 
     val layout = DraggableOverlayLayout(
       context = this,
@@ -529,14 +430,14 @@ class OverlayService : Service() {
     titles.addView(name)
     header.addView(titles)
 
-    val close = textView("\u00d7", 22f, muted).apply {
+    val stopControl = textView("\u00d7", 22f, muted).apply {
       gravity = Gravity.CENTER
       setPadding(dp(10), 0, 0, dp(2))
-      contentDescription = "Close focus session"
+      contentDescription = "Stop focus session"
       isClickable = true
-      setOnClickListener { closeSession() }
+      setOnClickListener { stopSession() }
     }
-    header.addView(close)
+    header.addView(stopControl)
     layout.addView(header)
 
     timerView = textView(
@@ -551,7 +452,7 @@ class OverlayService : Service() {
     layout.addView(timerView)
 
     val status = textView(
-      if (isRunning) "RUNNING" else "PAUSED",
+      "RUNNING",
       9f,
       muted,
     ).apply {
@@ -565,8 +466,8 @@ class OverlayService : Service() {
       gravity = Gravity.CENTER_VERTICAL
       setPadding(0, dp(12), 0, 0)
     }
-    val toggle = textView(
-      if (isRunning) "Pause" else "Resume",
+    val stopButton = textView(
+      "Stop",
       12f,
       accentForeground,
       bold = true,
@@ -574,21 +475,11 @@ class OverlayService : Service() {
       gravity = Gravity.CENTER
       setPadding(dp(14), dp(7), dp(14), dp(7))
       background = pillBackground(accent)
-      contentDescription = if (isRunning) {
-        "Pause focus session"
-      } else {
-        "Resume focus session"
-      }
+      contentDescription = "Stop focus session"
       isClickable = true
-      setOnClickListener {
-        if (session?.isRunning == true) {
-          pauseSession()
-        } else {
-          resumeSession()
-        }
-      }
+      setOnClickListener { stopSession() }
     }
-    actions.addView(toggle)
+    actions.addView(stopButton)
     actions.addView(
       View(this).apply {
         layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
@@ -696,11 +587,6 @@ class OverlayService : Service() {
   private fun dp(value: Int): Int =
     (value * resources.displayMetrics.density).roundToInt()
 
-  private fun newSegmentId(): String =
-    "${System.currentTimeMillis().toString(36)}-${
-      UUID.randomUUID().toString().replace("-", "").take(8)
-    }"
-
   private fun stopForegroundCompat() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
       stopForeground(STOP_FOREGROUND_REMOVE)
@@ -715,9 +601,7 @@ class OverlayService : Service() {
     const val ACTION_UPDATE = "com.mosaic.mobile.overlay.UPDATE"
     const val ACTION_SET_VISIBLE = "com.mosaic.mobile.overlay.SET_VISIBLE"
     const val ACTION_SET_THEME = "com.mosaic.mobile.overlay.SET_THEME"
-    const val ACTION_PAUSE = "com.mosaic.mobile.overlay.PAUSE"
-    const val ACTION_RESUME = "com.mosaic.mobile.overlay.RESUME"
-    const val ACTION_CLOSE = "com.mosaic.mobile.overlay.CLOSE"
+    const val ACTION_STOP = "com.mosaic.mobile.overlay.STOP"
     const val ACTION_RESTORE = "com.mosaic.mobile.overlay.RESTORE"
 
     private const val CHANNEL_ID = "focus_session"

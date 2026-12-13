@@ -29,7 +29,7 @@ The longer-term goal is a calm, fast habit system across surfaces: a phone app f
 ## What works today — Phase 1
 
 - Google-only sign-in with a persistent session.
-- Habits dashboard with per-habit cards: streak, today's focus time, a 90-day mini heatmap, and a play/pause control.
+- Habits dashboard with per-habit cards: streak, today's focus time, a 90-day mini heatmap, and a start/stop control.
 - Habit detail with a flip-clock timer, a three-month heatmap, today's sessions, and edit/delete actions.
 - A draggable floating focus timer (picture-in-picture) plus a landscape fullscreen timer.
 - Create, rename, and archive habits.

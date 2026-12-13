@@ -6,8 +6,8 @@ export type NativeFocusSession = {
 	habitId: string;
 	habitName: string;
 	segmentId: string;
-	segmentStartedAt: number | null;
-	pausedElapsedMs: number;
+	/** Epoch milliseconds when the running segment began. */
+	startedAt: number;
 };
 
 export type NativeFocusSegment = {
@@ -18,26 +18,10 @@ export type NativeFocusSegment = {
 	durationSecs: number;
 };
 
-export type OverlayActionPayload =
-	| {
-			action: "pause";
-			habitId: string;
-			habitName: string;
-			segmentId: string;
-			segment: NativeFocusSegment | null;
-			elapsedMs: number;
-	  }
-	| {
-			action: "resume";
-			habitId: string;
-			habitName: string;
-			segmentId: string;
-			resumedAt: number;
-	  }
-	| {
-			action: "close";
-			segment: NativeFocusSegment | null;
-	  };
+export type OverlayActionPayload = {
+	action: "stop";
+	segment: NativeFocusSegment | null;
+};
 
 type MosaicOverlayEvents = {
 	onOverlayAction: (payload: OverlayActionPayload) => void;

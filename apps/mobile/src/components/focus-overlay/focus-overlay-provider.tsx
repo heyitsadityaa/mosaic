@@ -25,8 +25,7 @@ function toNativeSession(session: FocusSession): NativeFocusSession {
 		habitId: session.habitId,
 		habitName: session.habitName,
 		segmentId: session.segmentId,
-		segmentStartedAt: session.segmentStartedAt,
-		pausedElapsedMs: session.pausedElapsedMs,
+		startedAt: session.startedAt,
 	};
 }
 
@@ -35,8 +34,7 @@ function fromNativeSession(session: NativeFocusSession): FocusSession {
 		habitId: session.habitId,
 		habitName: session.habitName,
 		segmentId: session.segmentId,
-		segmentStartedAt: session.segmentStartedAt,
-		pausedElapsedMs: session.pausedElapsedMs,
+		startedAt: session.startedAt,
 	};
 }
 
@@ -125,14 +123,13 @@ export function FocusOverlayProvider() {
 				!current ||
 				current.habitId !== persisted.habitId ||
 				current.segmentId !== persisted.segmentId ||
-				current.segmentStartedAt !== persisted.segmentStartedAt ||
-				current.pausedElapsedMs !== persisted.pausedElapsedMs
+				current.startedAt !== persisted.startedAt
 			) {
 				store.restore(fromNativeSession(persisted));
 			}
 		} else if (current) {
 			// The native service owns the session while the app runs. If it has
-			// no session on mount, the task was removed (or the native close
+			// no session on mount, the task was removed (or the native stop
 			// already finalized the segment). Never resurrect a JS session left
 			// over from the destroyed activity.
 			store.restore(null);
@@ -157,30 +154,11 @@ export function FocusOverlayProvider() {
 		const subscription = MosaicOverlay.addListener(
 			"onOverlayAction",
 			(payload) => {
-				const store = useFocusSessionStore.getState();
-
-				if (payload.action === "pause") {
-					store.applyNativePause({
-						habitId: payload.habitId,
-						habitName: payload.habitName,
-						segmentId: payload.segmentId,
+				if (payload.action === "stop") {
+					useFocusSessionStore.getState().applyNativeStop({
 						segment: payload.segment,
-						elapsedMs: payload.elapsedMs,
 					});
-					return;
 				}
-
-				if (payload.action === "resume") {
-					store.applyNativeResume({
-						habitId: payload.habitId,
-						habitName: payload.habitName,
-						segmentId: payload.segmentId,
-						resumedAt: payload.resumedAt,
-					});
-					return;
-				}
-
-				store.applyNativeClose({ segment: payload.segment });
 			},
 		);
 
@@ -218,8 +196,7 @@ export function FocusOverlayProvider() {
 				!current ||
 				current.habitId !== persisted.habitId ||
 				current.segmentId !== persisted.segmentId ||
-				current.segmentStartedAt !== persisted.segmentStartedAt ||
-				current.pausedElapsedMs !== persisted.pausedElapsedMs
+				current.startedAt !== persisted.startedAt
 			) {
 				useFocusSessionStore.getState().restore(fromNativeSession(persisted));
 			}

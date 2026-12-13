@@ -7,7 +7,7 @@ import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 import { HabitHeatmap, HabitHeatmapSkeleton } from "./habit-heatmap";
 import { HabitSettingsDialog } from "./habit-settings-dialog";
-import { PlayPauseButton } from "./play-pause-button";
+import { StartStopButton } from "./start-stop-button";
 import { Card, CardContent, CardHeader } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { Text } from "./ui/text";
@@ -25,7 +25,7 @@ function HabitCardSkeleton() {
 				<View className="flex-row items-end gap-3">
 					{/* Matches 7 rows * 10px cellSize + 6 gaps * 2px = 82px */}
 					<HabitHeatmapSkeleton variant="compact" className="flex-1" />
-					{/* Matches PlayPauseButton */}
+					{/* Matches StartStopButton */}
 					<Skeleton className="h-9 w-9 rounded-full shrink-0" />
 				</View>
 			</CardContent>
@@ -36,9 +36,8 @@ function HabitCardSkeleton() {
 function ActiveHabitCard({ habit }: { habit: Habit }) {
 	const router = useRouter();
 	const session = useFocusSessionStore((state) => state.session);
-	const toggleHabit = useFocusSessionStore((state) => state.toggleHabit);
+	const toggleSession = useFocusSessionStore((state) => state.toggleSession);
 	const isActive = session?.habitId === habit.id;
-	const isRunning = isActive && session?.segmentStartedAt != null;
 	const {
 		data: heatmap,
 		isPending,
@@ -72,12 +71,12 @@ function ActiveHabitCard({ habit }: { habit: Habit }) {
 							)}
 						</View>
 						<View className="shrink-0">
-							<PlayPauseButton
+							<StartStopButton
 								size={10}
-								isRunning={isRunning}
+								isRunning={isActive}
 								stopPropagation
-								onPress={() =>
-									toggleHabit({ id: habit.id, name: habit.name })
+								onToggle={() =>
+									toggleSession({ id: habit.id, name: habit.name })
 								}
 							/>
 						</View>

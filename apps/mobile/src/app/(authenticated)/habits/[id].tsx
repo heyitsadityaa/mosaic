@@ -3,7 +3,7 @@ import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialo
 import FlipClock from "@/components/flip-clock";
 import { HabitHeatmap, HabitHeatmapSkeleton } from "@/components/habit-heatmap";
 import { HabitSettingsDialog } from "@/components/habit-settings-dialog";
-import { PlayPauseButton } from "@/components/play-pause-button";
+import { StartStopButton } from "@/components/start-stop-button";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,7 +37,7 @@ export default function HabitDetailScreen() {
 	const habitId = Array.isArray(id) ? id[0] : id;
 	const { isRunning, elapsedMs } = useFocusElapsed(habitId);
 	const saveError = useFocusSessionStore((state) => state.saveError);
-	const toggleHabit = useFocusSessionStore((state) => state.toggleHabit);
+	const toggleSession = useFocusSessionStore((state) => state.toggleSession);
 
 	const {
 		data: habit,
@@ -84,10 +84,10 @@ export default function HabitDetailScreen() {
 		return deleteEntry.mutateAsync({ habitId, entryId });
 	};
 
-	const handlePlayPause = () => {
+	const handleStartStop = () => {
 		if (!habitId) return;
 
-		toggleHabit({
+		toggleSession({
 			id: habitId,
 			name: habit?.name ?? "Focus session",
 		});
@@ -187,10 +187,10 @@ export default function HabitDetailScreen() {
 								)}
 							</View>
 
-							<PlayPauseButton
+							<StartStopButton
 								size={14}
 								isRunning={isRunning}
-								onPress={handlePlayPause}
+								onToggle={handleStartStop}
 							/>
 						</View>
 

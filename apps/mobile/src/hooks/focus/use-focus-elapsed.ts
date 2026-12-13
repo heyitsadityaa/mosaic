@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Reads the focus session for a habit and updates the displayed elapsed time
- * locally every 250 ms while the segment is running. The store only keeps
+ * locally every 250 ms while the session is running. The store only keeps
  * timestamps, so this interval never writes back to it.
  */
 export function useFocusElapsed(habitId: string | undefined) {
@@ -14,23 +14,21 @@ export function useFocusElapsed(habitId: string | undefined) {
 	const active = session?.habitId === habitId ? session : null;
 	const [now, setNow] = useState(() => Date.now());
 
-	const segmentStartedAt = active?.segmentStartedAt ?? null;
+	const startedAt = active?.startedAt ?? null;
 
 	useEffect(() => {
-		if (segmentStartedAt === null) {
+		if (startedAt === null) {
 			return;
 		}
 
-		// A resumed segment starts at 0, so the previous tick is clamped to 0
-		// until this interval reports the first fresh timestamp.
 		const timer = setInterval(() => setNow(Date.now()), 250);
 
 		return () => clearInterval(timer);
-	}, [segmentStartedAt]);
+	}, [startedAt]);
 
 	return {
 		isActive: active !== null,
-		isRunning: segmentStartedAt !== null,
+		isRunning: active !== null,
 		elapsedMs: active ? getSessionElapsedMs(active, now) : 0,
 	};
 }

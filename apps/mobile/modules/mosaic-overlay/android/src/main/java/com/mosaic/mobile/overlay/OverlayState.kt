@@ -6,31 +6,22 @@ data class FocusSession(
   val habitId: String,
   val habitName: String,
   val segmentId: String,
-  val segmentStartedAt: Long?,
-  val pausedElapsedMs: Long,
+  val startedAt: Long,
 ) {
-  val isRunning: Boolean
-    get() = segmentStartedAt != null
-
-  fun elapsedMs(now: Long): Long {
-    val startedAt = segmentStartedAt ?: return pausedElapsedMs.coerceAtLeast(0L)
-    return (now - startedAt).coerceAtLeast(0L)
-  }
+  fun elapsedMs(now: Long): Long = (now - startedAt).coerceAtLeast(0L)
 
   fun toJson(): JSONObject = JSONObject().apply {
     put("habitId", habitId)
     put("habitName", habitName)
     put("segmentId", segmentId)
-    put("segmentStartedAt", segmentStartedAt ?: JSONObject.NULL)
-    put("pausedElapsedMs", pausedElapsedMs)
+    put("startedAt", startedAt)
   }
 
   fun toMap(): Map<String, Any?> = mapOf(
     "habitId" to habitId,
     "habitName" to habitName,
     "segmentId" to segmentId,
-    "segmentStartedAt" to segmentStartedAt,
-    "pausedElapsedMs" to pausedElapsedMs,
+    "startedAt" to startedAt,
   )
 
   companion object {
@@ -38,18 +29,26 @@ data class FocusSession(
       val habitId = json.optString("habitId").takeIf { it.isNotEmpty() } ?: return null
       val habitName = json.optString("habitName")
       val segmentId = json.optString("segmentId").takeIf { it.isNotEmpty() } ?: return null
-      val segmentStartedAt = if (json.isNull("segmentStartedAt")) {
-        null
-      } else {
-        json.optLong("segmentStartedAt")
+      // Accept the previous session shape so a persisted running session
+      // survives the upgrade. A paused legacy session has no start timestamp;
+      // its segment was already finalized when it was paused.
+      val startedAt = when {
+        json.has("startedAt") && !json.isNull("startedAt") ->
+          json.optLong("startedAt", 0L)
+        json.has("segmentStartedAt") && !json.isNull("segmentStartedAt") ->
+          json.optLong("segmentStartedAt", 0L)
+        else -> 0L
+      }
+
+      if (startedAt <= 0L) {
+        return null
       }
 
       return FocusSession(
         habitId = habitId,
         habitName = habitName,
         segmentId = segmentId,
-        segmentStartedAt = segmentStartedAt,
-        pausedElapsedMs = json.optLong("pausedElapsedMs", 0L),
+        startedAt = startedAt,
       )
     }
 
@@ -57,15 +56,15 @@ data class FocusSession(
       val habitId = map["habitId"] as? String ?: return null
       val habitName = map["habitName"] as? String ?: ""
       val segmentId = map["segmentId"] as? String ?: return null
-      val segmentStartedAt = (map["segmentStartedAt"] as? Number)?.toLong()
-      val pausedElapsedMs = (map["pausedElapsedMs"] as? Number)?.toLong() ?: 0L
+      val startedAt = (map["startedAt"] as? Number)?.toLong()
+        ?: (map["segmentStartedAt"] as? Number)?.toLong()
+        ?: return null
 
       return FocusSession(
         habitId = habitId,
         habitName = habitName,
         segmentId = segmentId,
-        segmentStartedAt = segmentStartedAt,
-        pausedElapsedMs = pausedElapsedMs,
+        startedAt = startedAt,
       )
     }
   }
@@ -176,8 +175,7 @@ data class OverlayTheme(
 }
 
 fun finalizeSegment(session: FocusSession, endedAt: Long, segmentId: String = session.segmentId): FocusSegment? {
-  val startedAt = session.segmentStartedAt ?: return null
-  val elapsedMs = (endedAt - startedAt).coerceAtLeast(0L)
+  val elapsedMs = (endedAt - session.startedAt).coerceAtLeast(0L)
   val durationSecs = (elapsedMs / 1000L).toInt()
 
   if (durationSecs < 1) {
@@ -187,7 +185,7 @@ fun finalizeSegment(session: FocusSession, endedAt: Long, segmentId: String = se
   return FocusSegment(
     id = segmentId,
     habitId = session.habitId,
-    startedAt = startedAt,
+    startedAt = session.startedAt,
     endedAt = endedAt,
     durationSecs = durationSecs,
   )

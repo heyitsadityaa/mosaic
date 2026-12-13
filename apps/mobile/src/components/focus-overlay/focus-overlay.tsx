@@ -31,9 +31,8 @@ export function FocusOverlay({ session }: { session: FocusSession }) {
 	const router = useRouter();
 	const insets = useSafeAreaInsets();
 	const { width, height } = useWindowDimensions();
-	const { elapsedMs, isRunning } = useFocusElapsed(session.habitId);
-	const close = useFocusSessionStore((state) => state.close);
-	const toggleHabit = useFocusSessionStore((state) => state.toggleHabit);
+	const { elapsedMs } = useFocusElapsed(session.habitId);
+	const stop = useFocusSessionStore((state) => state.stop);
 
 	const [size, setSize] = useState({ width: 240, height: 118 });
 	const translateX = useSharedValue(
@@ -104,8 +103,8 @@ export function FocusOverlay({ session }: { session: FocusSession }) {
 		);
 	};
 
-	const handleToggle = () => {
-		toggleHabit({ id: session.habitId, name: session.habitName });
+	const handleStop = () => {
+		stop();
 	};
 
 	const handleOpen = () => {
@@ -146,10 +145,10 @@ export function FocusOverlay({ session }: { session: FocusSession }) {
 					</View>
 
 					<Pressable
-						accessibilityLabel="Close focus session"
+						accessibilityLabel="Stop focus session"
 						accessibilityRole="button"
 						hitSlop={10}
-						onPress={() => close()}
+						onPress={handleStop}
 						className="active:opacity-60"
 					>
 						<AntDesign name="close" size={18} color={mutedIconColor} />
@@ -166,20 +165,14 @@ export function FocusOverlay({ session }: { session: FocusSession }) {
 
 				<View className="mt-3 flex-row items-center justify-between gap-2">
 					<Pressable
-						accessibilityLabel={
-							isRunning ? "Pause focus session" : "Resume focus session"
-						}
+						accessibilityLabel="Stop focus session"
 						accessibilityRole="button"
-						onPress={handleToggle}
+						onPress={handleStop}
 						className="bg-foreground flex-row items-center gap-2 rounded-full px-3 py-1.5 active:opacity-80"
 					>
-						<Fontisto
-							name={isRunning ? "pause" : "play"}
-							size={12}
-							color={iconColor}
-						/>
+						<Fontisto name="pause" size={12} color={iconColor} />
 						<Text className="font-inter text-xs font-semibold text-background">
-							{isRunning ? "Pause" : "Resume"}
+							Stop
 						</Text>
 					</Pressable>
 

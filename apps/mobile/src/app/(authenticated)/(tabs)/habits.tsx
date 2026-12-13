@@ -11,11 +11,13 @@ import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
 import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
 import { authClient } from "@/lib/auth";
+import { useFocusSessionStore } from "@/stores/focus-session-store";
 
 export default function HabitsScreen() {
 	const { isDark } = useAppTheme();
 	const { isPending: isSessionLoading } = authClient.useSession();
 	const { data: habits, isPending: isHabitsLoading } = useListActiveHabit();
+	const saveError = useFocusSessionStore((state) => state.saveError);
 
 	function formattedDate() {
 		const today = new Date().toDateString();
@@ -68,6 +70,12 @@ export default function HabitsScreen() {
 							{habits?.length ?? 0} {habits?.length === 1 ? "HABIT" : "HABITS"}
 						</Text>
 					)}
+
+					{saveError ? (
+						<Text className="mt-4 font-inter text-xs text-muted-foreground">
+							Could not save your last session. {saveError}
+						</Text>
+					) : null}
 
 					<AllActiveHabit />
 				</SafeAreaView>

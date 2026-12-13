@@ -1260,3 +1260,17 @@ All resource paths below are under `/api/v1` unless noted; Better Auth lives at
 | 6 | §3.13 Component spec board (optional) | 720px board |
 
 Each session prompt = this whole file + "Implement §X only".
+
+---
+
+## 11. Post-freeze amendment — Start/Stop terminology
+
+The shipped focus control uses start/stop language instead of play/pause.
+
+- The circular control keeps its existing glyphs: play = start, pause = stop.
+- **Start** begins a new timed session.
+- **Stop** ends the running session, saves one entry, and dismisses the timer UI.
+- There is no paused or resume state in the shipped implementation. Where this
+  document says pause/resume, read stop/start.
+- This amendment supersedes the play/pause references in §2.4, §2.19, and the
+  screen specs without changing the frozen visual design.
