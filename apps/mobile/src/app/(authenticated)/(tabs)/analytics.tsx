@@ -1,3 +1,4 @@
+import { useAppTheme } from "@/components/app-theme-provider";
 import {
 	Dialog,
 	DialogBody,
@@ -5,22 +6,21 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { useAppTheme } from "@/components/app-theme-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import UserAvatar from "@/components/user-avatar";
-import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
 import { useGetHeatmapHabit } from "@/hooks/habit/useGetHeatmapHabit";
+import { useListActiveHabit } from "@/hooks/habit/useListActiveHabit";
+import { authClient } from "@/lib/auth";
 import { formatDuration } from "@/lib/format-duration";
 import { getCurrentStreak } from "@/lib/habit-streak";
-import { authClient } from "@/lib/auth";
 import { getErrorMessage } from "@/services/api/client";
-import { ChevronDown, Check } from "lucide-react-native";
+import { StatusBar } from "expo-status-bar";
+import { Check, ChevronDown } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
 
 type AnalyticsPeriod = "year" | "month" | "week";
 
@@ -184,13 +184,13 @@ export default function AnalyticsScreen() {
 								accessibilityLabel={`Selected habit: ${selectedHabit.name}. Choose a different habit.`}
 								className="flex-row items-center justify-between border-b border-border pb-3"
 							>
-								<View className="gap-1">
-									<Text className="font-inter text-[8px] uppercase tracking-[1px] text-muted-foreground">
+								<View className="gap-4 flex-row items-center">
+									<Text className="font-inter text-[10px] uppercase tracking-[1px] text-muted-foreground font-semibold">
 										Habit
 									</Text>
 									<Text
 										numberOfLines={1}
-										className="font-inter text-[14px] font-semibold"
+										className="font-inter text-[15px] font-semibold"
 									>
 										{selectedHabit.name}
 									</Text>
@@ -217,7 +217,7 @@ export default function AnalyticsScreen() {
 											variant="expanded"
 											className="px-1"
 										>
-											<Text className="font-inter text-[9px] uppercase tracking-[1px]">
+											<Text className="font-inter text-[10px] uppercase tracking-[1px]">
 												{item.label}
 											</Text>
 										</TabsTrigger>
@@ -234,10 +234,10 @@ export default function AnalyticsScreen() {
 							) : (
 								<View className="gap-5">
 									<View className="gap-2">
-										<Text className="font-inter text-[8px] uppercase tracking-[1px] text-muted-foreground">
+										<Text className="font-inter text-[10px] uppercase tracking-[1px] text-muted-foreground">
 											Total focus
 										</Text>
-										<Text className="font-mono text-[30px] font-semibold leading-[36px]">
+										<Text className="font-mono text-[48px] font-extrabold leading-[36px]">
 											{formatDuration(totalFocusSeconds)}
 										</Text>
 									</View>
@@ -246,28 +246,25 @@ export default function AnalyticsScreen() {
 
 									<View className="flex-row gap-8">
 										<View className="flex-1 gap-1">
-											<Text className="font-inter text-[8px] uppercase tracking-[1px] text-muted-foreground">
+											<Text className="font-inter text-[10px] uppercase tracking-[1px] text-muted-foreground">
 												Streak
 											</Text>
-											<Text className="font-inter text-[15px] font-semibold">
+											<Text className="font-mono text-[24px] font-bold">
 												{currentStreak}d
 											</Text>
 										</View>
 										<View className="flex-1 gap-1">
-											<Text className="font-inter text-[8px] uppercase tracking-[1px] text-muted-foreground">
+											<Text className="font-inter text-[10px] uppercase tracking-[1px] text-muted-foreground">
 												Avg / day
 											</Text>
-											<Text className="font-mono text-[12px] font-semibold">
+											<Text className="font-mono text-[24px] font-bold">
 												{formatDuration(averageFocusSeconds)}
 											</Text>
 										</View>
 									</View>
-
-									<View className="h-px bg-border" />
-
-									<Text className="font-inter text-[9px] leading-[13px] text-muted-foreground">
+									<Text className="font-inter font-normal text-[10px] leading-[13px] text-muted-foreground">
 										Stats are per habit. All-time totals and cross-habit rollups
-										are not available in Phase 1.
+										are coming soon.
 									</Text>
 								</View>
 							)}

@@ -161,8 +161,7 @@ export default function ProfileScreen() {
 						<Separator />
 
 						<Text className="font-inter text-xs font-normal break-words text-muted-foreground">
-							Appearance is editable. Timezone changes and more providers come
-							later.
+							Timezone changes and more providers are coming soon.
 						</Text>
 					</View>
 
