@@ -231,7 +231,7 @@ class OverlayService : Service() {
         PendingIntent.getActivity(
           this,
           current.habitId.hashCode(),
-          openAppIntent(current.habitId),
+          openAppIntent(),
           PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         ),
       )
@@ -267,12 +267,12 @@ class OverlayService : Service() {
     )
   }
 
-  private fun openAppIntent(habitId: String): Intent {
+  private fun openAppIntent(): Intent {
     val launch = packageManager.getLaunchIntentForPackage(packageName)
       ?: Intent(Intent.ACTION_MAIN)
 
     launch.action = Intent.ACTION_VIEW
-    launch.data = Uri.parse("$DEEP_LINK_SCHEME://habits/$habitId")
+    launch.data = Uri.parse("$DEEP_LINK_SCHEME://timer")
     launch.addFlags(
       Intent.FLAG_ACTIVITY_NEW_TASK or
         Intent.FLAG_ACTIVITY_SINGLE_TOP or
@@ -285,7 +285,7 @@ class OverlayService : Service() {
   private fun openApp() {
     val current = session ?: return
 
-    runCatching { startActivity(openAppIntent(current.habitId)) }
+    runCatching { startActivity(openAppIntent()) }
 
     overlayVisible = false
     renderOverlay()
@@ -489,7 +489,7 @@ class OverlayService : Service() {
     val open = textView("Open \u2192", 12f, foreground, bold = true).apply {
       gravity = Gravity.CENTER
       setPadding(dp(8), dp(7), 0, dp(7))
-      contentDescription = "Open habit"
+      contentDescription = "Open fullscreen timer"
       isClickable = true
       setOnClickListener { openApp() }
     }

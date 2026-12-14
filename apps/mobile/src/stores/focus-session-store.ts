@@ -29,6 +29,8 @@ type FocusSessionState = {
 	session: FocusSession | null;
 	pendingSegments: FocusSegment[];
 	saveError: string | null;
+	/** Bumped by the UI to retry a failed save immediately. */
+	saveRetryNonce: number;
 	start: (habit: HabitRef, now?: number) => void;
 	toggleSession: (habit: HabitRef, now?: number) => void;
 	stop: (now?: number) => FocusSegment | null;
@@ -36,6 +38,7 @@ type FocusSessionState = {
 	enqueueSegments: (segments: FocusSegment[]) => void;
 	ackSegment: (id: string) => void;
 	setSaveError: (message: string | null) => void;
+	retrySave: () => void;
 	restore: (session: FocusSession | null) => void;
 	reset: () => void;
 };
@@ -81,6 +84,7 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => ({
 	session: null,
 	pendingSegments: [],
 	saveError: null,
+	saveRetryNonce: 0,
 
 	start: (habit, now = Date.now()) => {
 		const current = get().session;
@@ -172,6 +176,13 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => ({
 		set({ saveError });
 	},
 
+	retrySave: () => {
+		set((state) => ({
+			saveError: null,
+			saveRetryNonce: state.saveRetryNonce + 1,
+		}));
+	},
+
 	restore: (session) => {
 		set({ session });
 	},
@@ -181,6 +192,7 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => ({
 			session: null,
 			pendingSegments: [],
 			saveError: null,
+			saveRetryNonce: 0,
 		});
 	},
 }));

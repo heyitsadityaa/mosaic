@@ -108,10 +108,7 @@ export function FocusOverlay({ session }: { session: FocusSession }) {
 	};
 
 	const handleOpen = () => {
-		router.push({
-			pathname: "/habits/[id]",
-			params: { id: session.habitId },
-		});
+		router.push("/timer");
 	};
 
 	const iconColor = isDark ? "#000000" : "#ffffff";
@@ -177,7 +174,7 @@ export function FocusOverlay({ session }: { session: FocusSession }) {
 					</Pressable>
 
 					<Pressable
-						accessibilityLabel="Open habit"
+						accessibilityLabel="Open fullscreen timer"
 						accessibilityRole="button"
 						onPress={handleOpen}
 						className="flex-row items-center gap-1 rounded-full px-2 py-1.5 active:opacity-60"

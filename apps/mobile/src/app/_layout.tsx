@@ -68,7 +68,9 @@ export default function RootLayout() {
 		<GestureHandlerRootView style={{ flex: 1 }}>
 			<AppThemeProvider>
 				<QueryClientProvider client={queryClient}>
-					<Stack screenOptions={{ headerShown: false }}>
+					<Stack
+						screenOptions={{ headerShown: false, orientation: "portrait" }}
+					>
 						<Stack.Protected guard={!resolved || !session}>
 							<Stack.Screen name="index" />
 						</Stack.Protected>
