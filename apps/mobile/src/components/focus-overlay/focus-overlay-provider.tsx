@@ -43,6 +43,10 @@ function isHabitDetailPath(pathname: string, habitId: string) {
 	return match?.[1] === habitId;
 }
 
+function isTimerPath(pathname: string) {
+	return pathname === "/timer" || pathname.startsWith("/timer/");
+}
+
 function isPermanentSaveError(error: unknown) {
 	if (!(error instanceof ApiError)) {
 		return false;
@@ -82,6 +86,7 @@ export function FocusOverlayProvider() {
 		(state) => state.pendingSegments,
 	);
 	const saveError = useFocusSessionStore((state) => state.saveError);
+	const saveRetryNonce = useFocusSessionStore((state) => state.saveRetryNonce);
 	const { mutateAsync: createEntryAsync } = useCreateEntry();
 
 	const [appState, setAppState] = useState(AppState.currentState);
@@ -99,6 +104,7 @@ export function FocusOverlayProvider() {
 	const isActiveHabitDetail = session
 		? isHabitDetailPath(pathname, session.habitId)
 		: false;
+	const isTimerScreen = isTimerPath(pathname);
 
 	const refreshOverlayPermission = useCallback(() => {
 		if (!MosaicOverlay) {
@@ -308,7 +314,7 @@ export function FocusOverlayProvider() {
 		const shouldShowNative =
 			isAuthenticated &&
 			canDrawOverlays === true &&
-			(appState !== "active" || !isActiveHabitDetail);
+			(appState !== "active" || (!isActiveHabitDetail && !isTimerScreen));
 
 		if (lastNativeVisibleRef.current === shouldShowNative) {
 			return;
@@ -322,13 +328,16 @@ export function FocusOverlayProvider() {
 		canDrawOverlays,
 		isActiveHabitDetail,
 		isAuthenticated,
+		isTimerScreen,
 		session,
 	]);
 
 	useEffect(() => {
-		// retryNonce is a re-run trigger: it changes on app foreground and on
-		// each scheduled retry after a transient save failure.
+		// retryNonce changes on app foreground and on each scheduled retry.
+		// saveRetryNonce is bumped by the fullscreen failure banner so its
+		// RETRY can start the request immediately.
 		void retryNonce;
+		void saveRetryNonce;
 
 		if (!isAuthenticated || inFlightRef.current) {
 			return;
@@ -361,7 +370,13 @@ export function FocusOverlayProvider() {
 					MosaicOverlay?.ackPendingSegments([segment.id]);
 				}
 			});
-	}, [createEntryAsync, isAuthenticated, pendingSegments, retryNonce]);
+	}, [
+		createEntryAsync,
+		isAuthenticated,
+		pendingSegments,
+		retryNonce,
+		saveRetryNonce,
+	]);
 
 	useEffect(() => {
 		if (!isAuthenticated || !saveError || pendingSegments.length === 0) {
@@ -384,6 +399,7 @@ export function FocusOverlayProvider() {
 		isAuthenticated &&
 		appState === "active" &&
 		!isActiveHabitDetail &&
+		!isTimerScreen &&
 		(Platform.OS !== "android" || !MosaicOverlay || canDrawOverlays !== true);
 	const permissionDismissed =
 		session !== null && dismissedHabitId === session.habitId;
@@ -393,6 +409,7 @@ export function FocusOverlayProvider() {
 		Boolean(session) &&
 		canDrawOverlays === false &&
 		!permissionDismissed &&
+		!isTimerScreen &&
 		appState === "active";
 
 	return (

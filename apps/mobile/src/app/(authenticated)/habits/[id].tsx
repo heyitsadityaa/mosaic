@@ -195,13 +195,26 @@ export default function HabitDetailScreen() {
 						</View>
 
 						<View className="my-8">
-							<FlipClock
-								stopwatch
-								elapsedMs={elapsedMs}
-								isRunning={isRunning}
-								shade="primary"
-								size="sm"
-							/>
+							<Pressable
+								accessible={isRunning}
+								accessibilityHint={
+									isRunning ? "Opens the landscape focus timer" : undefined
+								}
+								accessibilityLabel={
+									isRunning ? "Open fullscreen focus timer" : undefined
+								}
+								accessibilityRole={isRunning ? "button" : undefined}
+								disabled={!isRunning}
+								onPress={() => router.push("/timer")}
+							>
+								<FlipClock
+									stopwatch
+									elapsedMs={elapsedMs}
+									isRunning={isRunning}
+									shade="primary"
+									size="sm"
+								/>
+							</Pressable>
 							{saveError && (
 								<Text className="mt-3 text-center font-inter text-xs text-muted-foreground">
 									Could not save session. {saveError}
