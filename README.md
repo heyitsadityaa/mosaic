@@ -59,6 +59,12 @@ The API uses a Better Auth session for identity, scopes every resource query to 
 - `docs/decisions/` — the database, authentication, and API decision records.
 - `todo.md` — the current open work.
 
+## Android releases
+
+Preview and production APKs are built locally with Gradle and signed with the
+same release key. Production APKs are published as GitHub Releases. See
+`docs/release-android.md` for setup, versioning, and the release checklist.
+
 ## Roadmap
 
 - **Phase 1 (current):** timer habits, per-habit heatmaps, analytics, profile, light/dark parity.

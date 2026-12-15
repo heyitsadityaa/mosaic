@@ -13,7 +13,8 @@
 				"monochromeImage": "./assets/images/icon-white.png"
 			},
 			"predictiveBackGestureEnabled": false,
-			"package": "com.mosaic.mobile"
+			"package": "com.mosaic.mobile",
+			"versionCode": 1
 		},
 		"web": {
 			"output": "static",
@@ -43,7 +44,8 @@
 				}
 			],
 			"@sentry/react-native",
-			"./modules/mosaic-overlay/app.plugin.js"
+			"./modules/mosaic-overlay/app.plugin.js",
+			"./plugins/with-release-signing"
 		],
 		"experiments": {
 			"typedRoutes": true,
