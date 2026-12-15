@@ -1,3 +1,7 @@
+  <p align="center">
+    <img width="1920" height="1080" alt="mosaic" src="https://github.com/user-attachments/assets/051ee680-470f-40da-bf77-51fdbed58cda" />
+  </p>
+  
 # MOSAIC
 
 **A habit tracker built from cells.**
@@ -16,7 +20,7 @@ Track focus, build streaks, see your year in cells.
   <video src="docs/media/demo.mp4" controls></video>
 -->
 
-## The idea
+## The Idea
 
 Mosaic is a mobile-first habit tracker for habits measured in time. Instead of ticking a box, you start a focus session; the minutes you put in accumulate into a per-habit heatmap — a quiet grid that shows your year at a glance.
 
@@ -41,14 +45,14 @@ The longer-term goal is a calm, fast habit system across surfaces: a phone app f
 
 Mosaic is a pnpm + Turborepo monorepo:
 
-| Path | What it is |
-| --- | --- |
-| `apps/mobile` | Expo Router / React Native app with NativeWind, TanStack Query, Zustand, and Reanimated |
-| `apps/api` | NestJS REST API with Better Auth, Drizzle, and OpenAPI docs |
-| `packages/auth` | Shared Better Auth configuration and Expo client |
-| `packages/db` | Drizzle schema, relations, and migrations |
-| `docs/` | Decision records and the product roadmap |
-| `DESIGN.md` | Design system and screen-by-screen specifications |
+| Path            | What it is                                                                              |
+| --------------- | --------------------------------------------------------------------------------------- |
+| `apps/mobile`   | Expo Router / React Native app with NativeWind, TanStack Query, Zustand, and Reanimated |
+| `apps/api`      | NestJS REST API with Better Auth, Drizzle, and OpenAPI docs                             |
+| `packages/auth` | Shared Better Auth configuration and Expo client                                        |
+| `packages/db`   | Drizzle schema, relations, and migrations                                               |
+| `docs/`         | Decision records and the product roadmap                                                |
+| `DESIGN.md`     | Design system and screen-by-screen specifications                                       |
 
 The API uses a Better Auth session for identity, scopes every resource query to the signed-in user, and enforces a server-side day-lock so only today's entries can be written.
 
