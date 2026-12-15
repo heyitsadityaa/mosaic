@@ -12,10 +12,8 @@ export type FocusSession = {
 	habitId: string;
 	habitName: string;
 	segmentId: string;
-	/** Epoch milliseconds when the current running segment began. */
-	segmentStartedAt: number | null;
-	/** Elapsed time of the current segment while paused. */
-	pausedElapsedMs: number;
+	/** Epoch milliseconds when the running segment began. */
+	startedAt: number;
 };
 
 export type HabitRef = {
@@ -23,22 +21,7 @@ export type HabitRef = {
 	name: string;
 };
 
-export type NativePausePayload = {
-	habitId: string;
-	habitName: string;
-	segmentId: string;
-	segment: FocusSegment | null;
-	elapsedMs: number;
-};
-
-export type NativeResumePayload = {
-	habitId: string;
-	habitName: string;
-	segmentId: string;
-	resumedAt: number;
-};
-
-export type NativeClosePayload = {
+export type NativeStopPayload = {
 	segment: FocusSegment | null;
 };
 
@@ -46,17 +29,16 @@ type FocusSessionState = {
 	session: FocusSession | null;
 	pendingSegments: FocusSegment[];
 	saveError: string | null;
+	/** Bumped by the UI to retry a failed save immediately. */
+	saveRetryNonce: number;
 	start: (habit: HabitRef, now?: number) => void;
-	toggleHabit: (habit: HabitRef, now?: number) => void;
-	pause: (now?: number) => FocusSegment | null;
-	resume: (now?: number) => void;
-	close: (now?: number) => FocusSegment | null;
-	applyNativePause: (payload: NativePausePayload) => void;
-	applyNativeResume: (payload: NativeResumePayload) => void;
-	applyNativeClose: (payload: NativeClosePayload) => void;
+	toggleSession: (habit: HabitRef, now?: number) => void;
+	stop: (now?: number) => FocusSegment | null;
+	applyNativeStop: (payload: NativeStopPayload) => void;
 	enqueueSegments: (segments: FocusSegment[]) => void;
 	ackSegment: (id: string) => void;
 	setSaveError: (message: string | null) => void;
+	retrySave: () => void;
 	restore: (session: FocusSession | null) => void;
 	reset: () => void;
 };
@@ -69,12 +51,8 @@ function finalizeSegment(
 	session: FocusSession,
 	endedAt: number,
 ): FocusSegment | null {
-	if (session.segmentStartedAt === null) {
-		return null;
-	}
-
 	const durationSecs = Math.floor(
-		Math.max(0, endedAt - session.segmentStartedAt) / 1000,
+		Math.max(0, endedAt - session.startedAt) / 1000,
 	);
 
 	if (durationSecs < 1) {
@@ -84,7 +62,7 @@ function finalizeSegment(
 	return {
 		id: session.segmentId,
 		habitId: session.habitId,
-		startedAt: session.segmentStartedAt,
+		startedAt: session.startedAt,
 		endedAt,
 		durationSecs,
 	};
@@ -99,21 +77,20 @@ function appendSegment(segments: FocusSegment[], segment: FocusSegment | null) {
 }
 
 export function getSessionElapsedMs(session: FocusSession, now = Date.now()) {
-	return session.segmentStartedAt !== null
-		? Math.max(0, now - session.segmentStartedAt)
-		: session.pausedElapsedMs;
+	return Math.max(0, now - session.startedAt);
 }
 
 export const useFocusSessionStore = create<FocusSessionState>((set, get) => ({
 	session: null,
 	pendingSegments: [],
 	saveError: null,
+	saveRetryNonce: 0,
 
 	start: (habit, now = Date.now()) => {
 		const current = get().session;
 		let pendingSegments = get().pendingSegments;
 
-		if (current?.segmentStartedAt != null) {
+		if (current) {
 			pendingSegments = appendSegment(
 				pendingSegments,
 				finalizeSegment(current, now),
@@ -125,78 +102,32 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => ({
 				habitId: habit.id,
 				habitName: habit.name,
 				segmentId: createSegmentId(),
-				segmentStartedAt: now,
-				pausedElapsedMs: 0,
+				startedAt: now,
 			},
 			pendingSegments,
 			saveError: null,
 		});
 	},
 
-	toggleHabit: (habit, now = Date.now()) => {
+	toggleSession: (habit, now = Date.now()) => {
 		const current = get().session;
 
 		if (current?.habitId === habit.id) {
-			if (current.segmentStartedAt !== null) {
-				get().pause(now);
-			} else {
-				get().resume(now);
-			}
+			get().stop(now);
 			return;
 		}
 
 		get().start(habit, now);
 	},
 
-	pause: (now = Date.now()) => {
-		const current = get().session;
-
-		if (!current || current.segmentStartedAt === null) {
-			return null;
-		}
-
-		const segment = finalizeSegment(current, now);
-
-		set({
-			session: {
-				...current,
-				segmentStartedAt: null,
-				pausedElapsedMs: Math.max(0, now - current.segmentStartedAt),
-			},
-			pendingSegments: appendSegment(get().pendingSegments, segment),
-			saveError: null,
-		});
-
-		return segment;
-	},
-
-	resume: (now = Date.now()) => {
-		const current = get().session;
-
-		if (!current || current.segmentStartedAt !== null) {
-			return;
-		}
-
-		set({
-			session: {
-				...current,
-				segmentId: createSegmentId(),
-				segmentStartedAt: now,
-				pausedElapsedMs: 0,
-			},
-			saveError: null,
-		});
-	},
-
-	close: (now = Date.now()) => {
+	stop: (now = Date.now()) => {
 		const current = get().session;
 
 		if (!current) {
 			return null;
 		}
 
-		const segment =
-			current.segmentStartedAt !== null ? finalizeSegment(current, now) : null;
+		const segment = finalizeSegment(current, now);
 
 		set({
 			session: null,
@@ -207,34 +138,7 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => ({
 		return segment;
 	},
 
-	applyNativePause: (payload) => {
-		set({
-			session: {
-				habitId: payload.habitId,
-				habitName: payload.habitName,
-				segmentId: payload.segmentId,
-				segmentStartedAt: null,
-				pausedElapsedMs: Math.max(0, payload.elapsedMs),
-			},
-			pendingSegments: appendSegment(get().pendingSegments, payload.segment),
-			saveError: null,
-		});
-	},
-
-	applyNativeResume: (payload) => {
-		set({
-			session: {
-				habitId: payload.habitId,
-				habitName: payload.habitName,
-				segmentId: payload.segmentId,
-				segmentStartedAt: payload.resumedAt,
-				pausedElapsedMs: 0,
-			},
-			saveError: null,
-		});
-	},
-
-	applyNativeClose: (payload) => {
+	applyNativeStop: (payload) => {
 		set({
 			session: null,
 			pendingSegments: appendSegment(get().pendingSegments, payload.segment),
@@ -272,6 +176,13 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => ({
 		set({ saveError });
 	},
 
+	retrySave: () => {
+		set((state) => ({
+			saveError: null,
+			saveRetryNonce: state.saveRetryNonce + 1,
+		}));
+	},
+
 	restore: (session) => {
 		set({ session });
 	},
@@ -281,6 +192,7 @@ export const useFocusSessionStore = create<FocusSessionState>((set, get) => ({
 			session: null,
 			pendingSegments: [],
 			saveError: null,
+			saveRetryNonce: 0,
 		});
 	},
 }));

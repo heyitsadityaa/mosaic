@@ -28,6 +28,7 @@ const flipUnitHeights = {
 	md: 80,
 	lg: 96,
 	xl: 128,
+	fullscreen: 112,
 } as const;
 
 const flipUnitVariants = cva("", {
@@ -37,6 +38,7 @@ const flipUnitVariants = cva("", {
 			md: "w-14 h-20",
 			lg: "w-[68px] h-24",
 			xl: "w-[88px] h-32",
+			fullscreen: "w-[72px] h-28 rounded-[6px]",
 		},
 		variant: {
 			default: "bg-primary",
@@ -74,6 +76,7 @@ const digitTextVariants = cva("absolute left-0 right-0 text-center font-mono fon
 			md: "text-5xl text-primary-foreground",
 			lg: "text-6xl text-primary-foreground",
 			xl: "text-8xl text-primary-foreground",
+			fullscreen: "text-[60px] text-primary-foreground",
 		},
 		variant: {
 			default: "text-primary-foreground",
@@ -303,6 +306,10 @@ const FlipUnit = memo(function FlipUnit({
 		),
 	}));
 
+	const isFullscreen = size === "fullscreen";
+	const topRounding = isFullscreen ? "rounded-t-[6px]" : "rounded-t-md";
+	const bottomRounding = isFullscreen ? "rounded-b-[6px]" : "rounded-b-md";
+
 	return (
 		<View
 			className={cn(
@@ -314,7 +321,8 @@ const FlipUnit = memo(function FlipUnit({
 		>
 			<View
 				className={cn(
-					"absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-t-md",
+					"absolute inset-x-0 top-0 h-1/2 overflow-hidden",
+					topRounding,
 					flipUnitSurfaceVariants({ variant }),
 				)}
 			>
@@ -328,7 +336,8 @@ const FlipUnit = memo(function FlipUnit({
 
 			<View
 				className={cn(
-					"absolute inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-md",
+					"absolute inset-x-0 bottom-0 h-1/2 overflow-hidden",
+					bottomRounding,
 					flipUnitSurfaceVariants({ variant }),
 				)}
 			>
@@ -342,7 +351,8 @@ const FlipUnit = memo(function FlipUnit({
 
 			<Animated.View
 				className={cn(
-					"absolute inset-x-0 top-0 z-20 h-1/2 overflow-hidden rounded-t-md",
+					"absolute inset-x-0 top-0 z-20 h-1/2 overflow-hidden",
+					topRounding,
 					flipUnitSurfaceVariants({ variant }),
 				)}
 				style={topFlapStyle}
@@ -384,8 +394,22 @@ const FlipUnit = memo(function FlipUnit({
 					style={bottomEdgeStyle}
 				/>
 			</Animated.View>
-			<View className="absolute inset-x-0 top-1/2 z-30 h-px -translate-y-1/2 bg-background/50" />
-			<View className="absolute inset-x-0 top-1/2 z-30 h-px -translate-y-1/2 bg-background/50" />
+			<View
+				className={cn(
+					"absolute inset-x-0 top-1/2 z-30 -translate-y-1/2",
+					isFullscreen
+						? "h-0.5 bg-background/30 dark:bg-background/25"
+						: "h-px bg-background/50",
+				)}
+			/>
+			<View
+				className={cn(
+					"absolute inset-x-0 top-1/2 z-30 -translate-y-1/2",
+					isFullscreen
+						? "h-0.5 bg-background/30 dark:bg-background/25"
+						: "h-px bg-background/50",
+				)}
+			/>
 		</View>
 	);
 });
@@ -402,6 +426,7 @@ function DigitText({
 	variant?: FlipUnitProps["variant"];
 }) {
 	const resolvedSize = size ?? "md";
+	const isFullscreen = resolvedSize === "fullscreen";
 
 	return (
 		<Text
@@ -414,6 +439,10 @@ function DigitText({
 				top: position === "top" ? 0 : "-100%",
 				includeFontPadding: false,
 				textAlignVertical: "center",
+				// The fullscreen board uses a heavier, tighter digit than the
+				// portrait clock.
+				fontWeight: isFullscreen ? "800" : undefined,
+				letterSpacing: isFullscreen ? -1.2 : undefined,
 			}}
 		>
 			{digit}
@@ -428,6 +457,7 @@ const flipClockVariants = cva("flex-row items-center justify-center", {
 			md: "gap-2",
 			lg: "gap-2",
 			xl: "gap-3",
+			fullscreen: "gap-2",
 		},
 		variant: {
 			default: "",
@@ -440,6 +470,23 @@ const flipClockVariants = cva("flex-row items-center justify-center", {
 	defaultVariants: {
 		size: "md",
 		variant: "default",
+	},
+});
+
+// Fullscreen tightens the two cells of an hour/minute/second pair to 5px while
+// the groups stay 8px away from the colon block.
+const flipClockPairVariants = cva("flex-row items-center", {
+	variants: {
+		size: {
+			sm: "gap-1",
+			md: "gap-2",
+			lg: "gap-2",
+			xl: "gap-3",
+			fullscreen: "gap-[5px]",
+		},
+	},
+	defaultVariants: {
+		size: "md",
 	},
 });
 
@@ -497,6 +544,15 @@ const EMPTY_TIME: TimeLeft = {
 };
 
 function ClockSeparator({ size }: { size?: FlipClockSize }) {
+	if (size === "fullscreen") {
+		return (
+			<View className="w-4 items-center justify-center gap-5">
+				<View className="h-[7px] w-[7px] rounded-full bg-foreground" />
+				<View className="h-[7px] w-[7px] rounded-full bg-foreground" />
+			</View>
+		);
+	}
+
 	return (
 		<Text
 			className={cn(
@@ -509,6 +565,34 @@ function ClockSeparator({ size }: { size?: FlipClockSize }) {
 		>
 			:
 		</Text>
+	);
+}
+
+function FlipClockPair({
+	digits,
+	keyPrefix,
+	size,
+	variant,
+	shade,
+}: {
+	digits: string;
+	keyPrefix: string;
+	size?: FlipUnitProps["size"];
+	variant?: FlipUnitProps["variant"];
+	shade?: FlipClockShade;
+}) {
+	return (
+		<View className={flipClockPairVariants({ size })}>
+			{digits.split("").map((digit, index) => (
+				<FlipUnit
+					key={`${keyPrefix}-${index}`}
+					digit={digit}
+					size={size}
+					variant={variant}
+					shade={shade}
+				/>
+			))}
+		</View>
 	);
 }
 
@@ -714,17 +798,29 @@ export default function FlipClock({
 				</>
 			)}
 
-			{hoursString.split("").map((digit, index) => (
-				<FlipUnit key={`hour-${index}`} digit={digit} size={size} variant={variant} shade={shade} />
-			))}
+			<FlipClockPair
+				digits={hoursString}
+				keyPrefix="hour"
+				size={size}
+				variant={variant}
+				shade={shade}
+			/>
 			<ClockSeparator size={size ?? "md"} />
-			{minutesString.split("").map((digit, index) => (
-				<FlipUnit key={`minute-${index}`} digit={digit} size={size} variant={variant} shade={shade} />
-			))}
+			<FlipClockPair
+				digits={minutesString}
+				keyPrefix="minute"
+				size={size}
+				variant={variant}
+				shade={shade}
+			/>
 			<ClockSeparator size={size ?? "md"} />
-			{secondsString.split("").map((digit, index) => (
-				<FlipUnit key={`second-${index}`} digit={digit} size={size} variant={variant} shade={shade} />
-			))}
+			<FlipClockPair
+				digits={secondsString}
+				keyPrefix="second"
+				size={size}
+				variant={variant}
+				shade={shade}
+			/>
 		</View>
 	);
 }

@@ -65,29 +65,7 @@ class MosaicOverlayModule : Module() {
       val parsedSession = FocusSession.fromMap(session)
 
       if (parsedSession != null) {
-        val storage = OverlayStorage(context)
-        val existing = storage.getSession()
-
-        // A JS-initiated pause only updates the session. Finalize the running
-        // segment here as well so its time is durable even if the JS queue or
-        // network request does not survive process death.
-        if (
-          existing != null &&
-          existing.isRunning &&
-          existing.segmentId == parsedSession.segmentId &&
-          parsedSession.segmentStartedAt == null
-        ) {
-          val startedAt = existing.segmentStartedAt
-
-          if (startedAt != null) {
-            finalizeSegment(
-              existing,
-              startedAt + parsedSession.pausedElapsedMs,
-            )?.let { storage.addPendingSegment(it) }
-          }
-        }
-
-        storage.setSession(parsedSession)
+        OverlayStorage(context).setSession(parsedSession)
         OverlayService.start(context, OverlayService.ACTION_UPDATE, parsedSession, null)
       }
     }
@@ -97,7 +75,7 @@ class MosaicOverlayModule : Module() {
       val current = storage.getSession()
 
       if (current != null) {
-        if (current.isRunning && segmentId != null) {
+        if (segmentId != null) {
           finalizeSegment(current, now.toLong(), segmentId)?.let {
             storage.addPendingSegment(it)
           }

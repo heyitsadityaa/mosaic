@@ -3,15 +3,15 @@ import { useAppTheme } from "@/components/app-theme-provider";
 import type { GestureResponderEvent } from "react-native";
 import { Button } from "./ui/button";
 
-export function PlayPauseButton({
+export function StartStopButton({
 	size,
 	isRunning,
-	onPress,
+	onToggle,
 	stopPropagation = false,
 }: {
 	size: 10 | 14;
 	isRunning: boolean;
-	onPress: () => void;
+	onToggle: () => void;
 	/** Prevent a parent Pressable (such as a habit card) from also firing. */
 	stopPropagation?: boolean;
 }) {
@@ -22,7 +22,7 @@ export function PlayPauseButton({
 			event.stopPropagation();
 		}
 
-		onPress();
+		onToggle();
 	};
 
 	return (
@@ -32,7 +32,7 @@ export function PlayPauseButton({
 			style={{ width: size * 4, height: size * 4 }}
 			onPress={handlePress}
 			accessibilityLabel={
-				isRunning ? "Pause focus session" : "Start focus session"
+				isRunning ? "Stop focus session" : "Start focus session"
 			}
 		>
 			<Fontisto

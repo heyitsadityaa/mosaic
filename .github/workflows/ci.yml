@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - dev
 
 permissions:
   contents: read
@@ -16,6 +17,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Check for committed secrets
+        run: ./scripts/check-secrets.sh --all
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -42,3 +46,6 @@ jobs:
           BETTER_AUTH_SECRET: ci-test-only-placeholder-secret-not-for-deployment
           GOOGLE_CLIENT_ID: ci-placeholder.apps.googleusercontent.com
           GOOGLE_CLIENT_SECRET: ci-placeholder-secret
+
+      - name: Build
+        run: pnpm build

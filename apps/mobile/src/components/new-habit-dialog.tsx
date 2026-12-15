@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
 import { useAppTheme } from "@/components/app-theme-provider";
+import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogBody,
@@ -160,9 +160,6 @@ export function NewHabitDialog({ trigger }: NewHabitDialogProps) {
 								TIMER
 							</Text>
 						</View>
-						<Text className="font-inter font-semibold text-[10px] uppercase leading-[12px] tracking-[1px] text-muted-foreground">
-							Phase 1
-						</Text>
 					</View>
 
 					<Text className="mt-[7px] font-inter text-[12px] leading-[18px] text-muted-foreground">

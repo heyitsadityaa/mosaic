@@ -2,8 +2,18 @@
 node_modules/
 
 # Local environment files
-.env.**
+.env
+.env.*
 !.env.example
+
+# Signing material and release artifacts
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.apk
+*.aab
+credentials/
 
 # Generated build and tooling output
 **/.turbo/

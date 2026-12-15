@@ -25,8 +25,7 @@ function toNativeSession(session: FocusSession): NativeFocusSession {
 		habitId: session.habitId,
 		habitName: session.habitName,
 		segmentId: session.segmentId,
-		segmentStartedAt: session.segmentStartedAt,
-		pausedElapsedMs: session.pausedElapsedMs,
+		startedAt: session.startedAt,
 	};
 }
 
@@ -35,14 +34,17 @@ function fromNativeSession(session: NativeFocusSession): FocusSession {
 		habitId: session.habitId,
 		habitName: session.habitName,
 		segmentId: session.segmentId,
-		segmentStartedAt: session.segmentStartedAt,
-		pausedElapsedMs: session.pausedElapsedMs,
+		startedAt: session.startedAt,
 	};
 }
 
 function isHabitDetailPath(pathname: string, habitId: string) {
 	const match = pathname.match(/^\/habits\/([^/]+)\/?$/);
 	return match?.[1] === habitId;
+}
+
+function isTimerPath(pathname: string) {
+	return pathname === "/timer" || pathname.startsWith("/timer/");
 }
 
 function isPermanentSaveError(error: unknown) {
@@ -84,6 +86,7 @@ export function FocusOverlayProvider() {
 		(state) => state.pendingSegments,
 	);
 	const saveError = useFocusSessionStore((state) => state.saveError);
+	const saveRetryNonce = useFocusSessionStore((state) => state.saveRetryNonce);
 	const { mutateAsync: createEntryAsync } = useCreateEntry();
 
 	const [appState, setAppState] = useState(AppState.currentState);
@@ -101,6 +104,7 @@ export function FocusOverlayProvider() {
 	const isActiveHabitDetail = session
 		? isHabitDetailPath(pathname, session.habitId)
 		: false;
+	const isTimerScreen = isTimerPath(pathname);
 
 	const refreshOverlayPermission = useCallback(() => {
 		if (!MosaicOverlay) {
@@ -125,14 +129,13 @@ export function FocusOverlayProvider() {
 				!current ||
 				current.habitId !== persisted.habitId ||
 				current.segmentId !== persisted.segmentId ||
-				current.segmentStartedAt !== persisted.segmentStartedAt ||
-				current.pausedElapsedMs !== persisted.pausedElapsedMs
+				current.startedAt !== persisted.startedAt
 			) {
 				store.restore(fromNativeSession(persisted));
 			}
 		} else if (current) {
 			// The native service owns the session while the app runs. If it has
-			// no session on mount, the task was removed (or the native close
+			// no session on mount, the task was removed (or the native stop
 			// already finalized the segment). Never resurrect a JS session left
 			// over from the destroyed activity.
 			store.restore(null);
@@ -157,30 +160,11 @@ export function FocusOverlayProvider() {
 		const subscription = MosaicOverlay.addListener(
 			"onOverlayAction",
 			(payload) => {
-				const store = useFocusSessionStore.getState();
-
-				if (payload.action === "pause") {
-					store.applyNativePause({
-						habitId: payload.habitId,
-						habitName: payload.habitName,
-						segmentId: payload.segmentId,
+				if (payload.action === "stop") {
+					useFocusSessionStore.getState().applyNativeStop({
 						segment: payload.segment,
-						elapsedMs: payload.elapsedMs,
 					});
-					return;
 				}
-
-				if (payload.action === "resume") {
-					store.applyNativeResume({
-						habitId: payload.habitId,
-						habitName: payload.habitName,
-						segmentId: payload.segmentId,
-						resumedAt: payload.resumedAt,
-					});
-					return;
-				}
-
-				store.applyNativeClose({ segment: payload.segment });
 			},
 		);
 
@@ -218,8 +202,7 @@ export function FocusOverlayProvider() {
 				!current ||
 				current.habitId !== persisted.habitId ||
 				current.segmentId !== persisted.segmentId ||
-				current.segmentStartedAt !== persisted.segmentStartedAt ||
-				current.pausedElapsedMs !== persisted.pausedElapsedMs
+				current.startedAt !== persisted.startedAt
 			) {
 				useFocusSessionStore.getState().restore(fromNativeSession(persisted));
 			}
@@ -331,7 +314,7 @@ export function FocusOverlayProvider() {
 		const shouldShowNative =
 			isAuthenticated &&
 			canDrawOverlays === true &&
-			(appState !== "active" || !isActiveHabitDetail);
+			(appState !== "active" || (!isActiveHabitDetail && !isTimerScreen));
 
 		if (lastNativeVisibleRef.current === shouldShowNative) {
 			return;
@@ -345,13 +328,16 @@ export function FocusOverlayProvider() {
 		canDrawOverlays,
 		isActiveHabitDetail,
 		isAuthenticated,
+		isTimerScreen,
 		session,
 	]);
 
 	useEffect(() => {
-		// retryNonce is a re-run trigger: it changes on app foreground and on
-		// each scheduled retry after a transient save failure.
+		// retryNonce changes on app foreground and on each scheduled retry.
+		// saveRetryNonce is bumped by the fullscreen failure banner so its
+		// RETRY can start the request immediately.
 		void retryNonce;
+		void saveRetryNonce;
 
 		if (!isAuthenticated || inFlightRef.current) {
 			return;
@@ -384,7 +370,13 @@ export function FocusOverlayProvider() {
 					MosaicOverlay?.ackPendingSegments([segment.id]);
 				}
 			});
-	}, [createEntryAsync, isAuthenticated, pendingSegments, retryNonce]);
+	}, [
+		createEntryAsync,
+		isAuthenticated,
+		pendingSegments,
+		retryNonce,
+		saveRetryNonce,
+	]);
 
 	useEffect(() => {
 		if (!isAuthenticated || !saveError || pendingSegments.length === 0) {
@@ -407,6 +399,7 @@ export function FocusOverlayProvider() {
 		isAuthenticated &&
 		appState === "active" &&
 		!isActiveHabitDetail &&
+		!isTimerScreen &&
 		(Platform.OS !== "android" || !MosaicOverlay || canDrawOverlays !== true);
 	const permissionDismissed =
 		session !== null && dismissedHabitId === session.habitId;
@@ -416,6 +409,7 @@ export function FocusOverlayProvider() {
 		Boolean(session) &&
 		canDrawOverlays === false &&
 		!permissionDismissed &&
+		!isTimerScreen &&
 		appState === "active";
 
 	return (
