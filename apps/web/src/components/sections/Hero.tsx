@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { getFinePrint, getPrimaryCta } from "@/lib/links";
+import { getFinePrint, getPrimaryCta, getStarCta } from "@/lib/links";
 import { HabitsScreen, SCREEN_LABELS, ScreenFrame } from "../product/AppScreens";
 import { CtaButton } from "../ui/CtaButton";
 import { ArrowDown } from "../ui/Icons";
@@ -16,6 +16,7 @@ const CAPS_MUTED =
 
 export function Hero() {
 	const cta = getPrimaryCta();
+	const star = getStarCta();
 	const finePrint = getFinePrint("·");
 
 	return (
@@ -23,7 +24,7 @@ export function Hero() {
 			<div className="mx-auto flex w-full max-w-content flex-col px-gutter pt-12 pb-10 md:pt-16 md:pb-16 xl:grid xl:grid-cols-12 xl:items-stretch xl:gap-x-6 xl:pt-0 xl:pb-12">
 				<div className="flex min-w-0 flex-col xl:col-span-6 xl:col-start-1 xl:max-w-[620px] xl:pt-5">
 					<p className={`${CAPS_MUTED} ${HERO_IN}`} style={delay(0)}>
-						MOSAIC · HABIT TRACKER · PHASE 1
+						MOSAIC · HABIT TRACKER
 					</p>
 					<h1
 						id="hero-title"
@@ -42,13 +43,20 @@ export function Hero() {
 						keep a record, and let the grid show the truth.
 					</p>
 					<div
-						className={`mt-8 flex flex-col items-stretch gap-5 md:mt-10 md:flex-row md:items-center md:gap-6 ${HERO_IN}`}
+						className={`mt-8 flex flex-col items-stretch gap-5 md:mt-10 md:flex-row md:flex-wrap md:items-center md:gap-6 ${HERO_IN}`}
 						style={delay(3)}
 					>
 						{cta ? (
 							<CtaButton
 								cta={cta}
 								className="w-full md:w-auto md:min-w-[200px]"
+							/>
+						) : null}
+						{star ? (
+							<CtaButton
+								cta={star}
+								variant="outline"
+								className="w-full md:w-auto md:min-w-[160px]"
 							/>
 						) : null}
 						<Link

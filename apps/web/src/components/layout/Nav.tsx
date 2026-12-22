@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getPrimaryCta, isExternalHref, siteLinks } from "@/lib/links";
+import { getPrimaryCta, getStarCta, isExternalHref, siteLinks } from "@/lib/links";
 import { CtaButton } from "../ui/CtaButton";
 import { CloseIcon, MenuIcon } from "../ui/Icons";
 import { Mark } from "../ui/Mark";
@@ -16,7 +16,9 @@ const FOCUSABLE =
 	'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const BRAND_LINK =
-	"inline-flex min-h-11 flex-none items-center gap-3 justify-self-start text-ink xl:col-start-1";
+	"inline-flex min-h-11 flex-none items-center gap-3 text-ink";
+const BRAND_GROUP =
+	"flex min-w-0 flex-none items-center gap-2 xl:col-start-1 xl:justify-self-start";
 const BRAND_MARK = "size-6 shrink-0 md:size-7";
 const WORDMARK =
 	"font-sans text-[12.5px] leading-none font-bold tracking-[0.16em] uppercase md:text-[13px]";
@@ -29,6 +31,7 @@ export function Nav({ hasBlog }: NavProps) {
 	const sheetRef = useRef<HTMLDivElement>(null);
 
 	const cta = getPrimaryCta();
+	const star = getStarCta();
 	const signIn = siteLinks.signIn;
 
 	const links = [
@@ -91,10 +94,17 @@ export function Nav({ hasBlog }: NavProps) {
 	return (
 		<header className="sticky top-0 z-50 h-nav border-b border-line bg-ground">
 			<div className="relative mx-auto flex h-full w-full max-w-content items-center justify-between gap-6 px-gutter xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-6">
-				<Link href="/" className={BRAND_LINK} aria-label="MOSAIC — home">
-					<Mark size={24} className={BRAND_MARK} />
-					<span className={WORDMARK}>MOSAIC</span>
-				</Link>
+				<div className={BRAND_GROUP}>
+					<Link href="/" className={BRAND_LINK} aria-label="MOSAIC — home">
+						<Mark size={24} className={BRAND_MARK} />
+						<span className={WORDMARK}>MOSAIC</span>
+					</Link>
+					{star ? (
+						<div className="hidden flex-none sm:block">
+							<CtaButton cta={star} size="small" variant="outline" />
+						</div>
+					) : null}
+				</div>
 
 				<nav
 					className="hidden xl:col-start-2 xl:flex xl:items-center xl:justify-self-center xl:gap-8"
@@ -219,9 +229,17 @@ export function Nav({ hasBlog }: NavProps) {
 						<ThemeControl fullWidth />
 					</div>
 
-					<div className="mx-auto mt-auto w-full max-w-content flex-none px-gutter pt-8 pb-8">
+					<div className="mx-auto mt-auto flex w-full max-w-content flex-none flex-col gap-3 px-gutter pt-8 pb-8">
 						{cta ? (
 							<CtaButton cta={cta} className="w-full" onClick={close} />
+						) : null}
+						{star ? (
+							<CtaButton
+								cta={star}
+								variant="outline"
+								className="w-full"
+								onClick={close}
+							/>
 						) : null}
 					</div>
 				</div>

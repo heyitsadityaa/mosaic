@@ -45,7 +45,7 @@ fake availability claims are rendered.
 | `name` | Brand name and metadata title | `Mosaic` |
 | `tagline` | Footer tagline | `A quiet record of the work.` |
 | `description` | Meta description and RSS description | site description |
-| `links.github` | Source repo: fallback `STAR ON GITHUB ↗`, footer `Source` | `https://github.com/heyitsadityaa/mosaic` |
+| `links.github` | Source repo: `STAR US ↗` button, fallback `STAR ON GITHUB ↗`, footer `Source` | `https://github.com/heyitsadityaa/mosaic` |
 | `links.download` | Primary `GET THE APP` target and `DIRECT DOWNLOAD` (APK, GitHub Releases, zip) | `https://github.com/heyitsadityaa/mosaic/releases/latest` |
 | `links.playStore` | Google Play listing | empty |
 | `links.appStore` | App Store listing | empty |
@@ -74,9 +74,12 @@ their configured external destinations.
 - Fine print starts as `GOOGLE SIGN-IN ONLY`. Platforms are appended only when
   they are known: inferred from configured store links (`appStore` → iOS,
   `playStore` → Android) or listed explicitly in `platforms`.
+- When `links.github` is set, `STAR US ↗` renders as an outlined secondary
+  button in the header, hero, CTA section, and mobile menu, and as a `Source`
+  link in the footer.
 - `playStore`, `appStore`, `download`, and `productHunt` render as plain
-  monochrome text links in the CTA and/or footer when configured. There are no
-  fake store badges.
+  monochrome text links when configured. `DIRECT DOWNLOAD` appears in the CTA
+  section only; the footer omits it. There are no fake store badges.
 - `privacy` and `terms` populate the footer `LEGAL` column. The column is
   omitted while both are empty.
 - `signIn` renders `SIGN IN` in the nav and mobile menu; it is omitted while

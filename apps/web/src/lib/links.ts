@@ -39,6 +39,12 @@ export function getPrimaryCta(): Cta | null {
 	return null;
 }
 
+/** Secondary conversion: star the source repository when configured. */
+export function getStarCta(): Cta | null {
+	if (!siteLinks.github) return null;
+	return { label: "STAR US ↗", href: siteLinks.github, external: true };
+}
+
 export function getPlatformLabel(): string {
 	const platforms = new Set<string>(siteConfig.platforms);
 	if (siteLinks.appStore) platforms.add("iOS");
@@ -55,11 +61,17 @@ export function getFinePrint(separator = "·"): string {
 }
 
 /** Secondary links shown in the CTA and footer, only when configured. */
-export function getStoreLinks(): ExternalLink[] {
+export function getStoreLinks({
+	includeDownload = true,
+}: {
+	includeDownload?: boolean;
+} = {}): ExternalLink[] {
 	const out: ExternalLink[] = [];
 	if (siteLinks.playStore) out.push({ label: "PLAY STORE", href: siteLinks.playStore });
 	if (siteLinks.appStore) out.push({ label: "APP STORE", href: siteLinks.appStore });
-	if (siteLinks.download) out.push({ label: "DIRECT DOWNLOAD", href: siteLinks.download });
+	if (includeDownload && siteLinks.download) {
+		out.push({ label: "DIRECT DOWNLOAD", href: siteLinks.download });
+	}
 	if (siteLinks.productHunt) out.push({ label: "PRODUCT HUNT", href: siteLinks.productHunt });
 	return out;
 }

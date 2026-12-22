@@ -2,7 +2,7 @@ import { RECORD_STATS } from "@/lib/heatmap";
 import { FullHeatmap } from "../product/Heatmaps";
 
 const NOTE =
-	"Stats are per habit. All-time totals and cross-habit rollups are not part of Phase 1.";
+	"Stats are per habit. All-time totals and cross-habit rollups are not included.";
 
 function StatValue({
 	mono,

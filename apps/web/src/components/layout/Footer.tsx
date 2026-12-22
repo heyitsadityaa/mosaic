@@ -45,7 +45,7 @@ export function Footer({ hasBlog }: FooterProps) {
 	if (hasBlog) {
 		resourceLinks.push({ label: "Blog", href: "/blog/", external: false });
 	}
-	for (const link of getStoreLinks()) {
+	for (const link of getStoreLinks({ includeDownload: false })) {
 		resourceLinks.push({
 			label: titleCase(link.label),
 			href: link.href,

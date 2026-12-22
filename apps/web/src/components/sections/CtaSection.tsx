@@ -1,9 +1,15 @@
-import { getFinePrint, getPrimaryCta, getStoreLinks } from "@/lib/links";
+import {
+	getFinePrint,
+	getPrimaryCta,
+	getStarCta,
+	getStoreLinks,
+} from "@/lib/links";
 import { CtaButton } from "../ui/CtaButton";
 import { ArrowUpRight } from "../ui/Icons";
 
 export function CtaSection() {
 	const cta = getPrimaryCta();
+	const star = getStarCta();
 	const finePrint = getFinePrint("·");
 	const storeLinks = getStoreLinks();
 
@@ -14,12 +20,9 @@ export function CtaSection() {
 		>
 			<div className="mx-auto grid w-full max-w-content grid-cols-1 gap-10 px-gutter xl:grid-cols-12 xl:items-end xl:gap-x-6">
 				<div className="min-w-0 xl:col-span-7" data-reveal>
-					<p className="font-sans text-label leading-[1.3] font-bold tracking-[0.12em] text-band-muted uppercase">
-						PHASE 1
-					</p>
 					<h2
 						id="cta-title"
-						className="mt-6 text-[40px] leading-[44px] font-bold tracking-[-0.04em] text-band-text md:text-[56px] md:leading-[60px] xl:text-[80px] xl:leading-[84px]"
+						className="text-[40px] leading-[44px] font-bold tracking-[-0.04em] text-band-text md:text-[56px] md:leading-[60px] xl:text-[80px] xl:leading-[84px]"
 					>
 						START WITH
 						<br />
@@ -28,12 +31,20 @@ export function CtaSection() {
 				</div>
 
 				<div className="flex min-w-0 flex-col items-start xl:col-span-5 xl:col-start-8" data-reveal>
-					{cta ? (
-						<CtaButton
-							cta={cta}
-							tone="band"
-							className="w-full md:w-[342px] xl:w-[220px]"
-						/>
+					{cta || star ? (
+						<div className="flex w-full flex-col gap-3 md:w-[342px] xl:w-[220px]">
+							{cta ? (
+								<CtaButton cta={cta} tone="band" className="w-full" />
+							) : null}
+							{star ? (
+								<CtaButton
+									cta={star}
+									tone="band"
+									variant="outline"
+									className="w-full"
+								/>
+							) : null}
+						</div>
 					) : null}
 					<p className="mt-4 font-sans text-label-sm leading-[1.3] font-semibold tracking-[0.12em] text-band-muted uppercase">
 						{finePrint}

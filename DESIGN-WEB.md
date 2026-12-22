@@ -1439,6 +1439,8 @@ deployment.
 - **Configurable outbound links.** Store, Product Hunt, sign-in, and legal
   links are config-driven in `apps/web/content/site.ts`. An empty value hides
   the link everywhere rather than rendering a dead destination.
+- **No Phase 1 labels.** User-facing copy describes current behavior directly
+  rather than framing it as a Phase 1 scope limit.
 - **App screens are live DOM/CSS.** The verified Penpot boards were not
   available to clone. `05 Timer Minimized`, `03 Habits`, `07 Analytics`, and
   `08 Profile` are rebuilt from `DESIGN.md` as theme-aware, non-interactive
@@ -1459,6 +1461,9 @@ it directly, and every other link blank; `platforms` is empty.
   URL. Otherwise, if `links.github` is set → `STAR ON GITHUB ↗` links to the
   repository. Otherwise no primary CTA is rendered (hero, nav, mobile menu, and
   CTA section).
+- **GitHub star button:** when `links.github` is set, an outlined `STAR US ↗`
+  button links to the repository from the header, hero, CTA section, and
+  mobile menu, alongside the footer `Source` link.
 - **Fine print:** `GOOGLE SIGN-IN ONLY` by default. ` · iOS & ANDROID` (or the
   configured subset) is appended only when the platforms are known, inferred
   from `links.appStore` (iOS) / `links.playStore` (Android) or declared in
@@ -1469,7 +1474,8 @@ it directly, and every other link blank; `platforms` is empty.
   only when `links.signIn` is set. The footer `LEGAL` column appears only when
   `links.privacy` or `links.terms` is set.
 - **Store/download links:** configured links render as secondary text links in
-  the CTA and footer; nothing is shown for unconfigured stores.
+  the CTA; the footer covers stores and Product Hunt but omits
+  `DIRECT DOWNLOAD`. Nothing is shown for unconfigured stores.
 - **Footer anchors:** `Habits`, `Focus timer`, `Analytics`, `Profile`,
   `Principles`, and `Source` link to the matching landing anchors or GitHub;
   `Blog` appears only when published posts exist.
@@ -1479,8 +1485,9 @@ it directly, and every other link blank; `platforms` is empty.
 There is no `/download` route. The primary `GET THE APP` CTA and the
 `DIRECT DOWNLOAD` secondary link both point to `links.download` when configured;
 with defaults, that is the repository's latest GitHub Release. Store links and
-`DIRECT DOWNLOAD` render as plain monochrome secondary links in the CTA and
-footer when configured. No download route is added to `sitemap.xml`.
+`DIRECT DOWNLOAD` render as plain monochrome secondary links in the CTA;
+`DIRECT DOWNLOAD` is not rendered in the footer. No download route is added to
+`sitemap.xml`.
 
 ### 14.4 Blog
 

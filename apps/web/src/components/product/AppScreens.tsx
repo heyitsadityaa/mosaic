@@ -254,7 +254,7 @@ export function AnalyticsScreen() {
 
 			<p className="mx-6 mt-6 max-w-[300px] flex-none text-[12px] leading-[18px] text-muted">
 				Stats are per habit. All-time totals and cross-habit rollups are not
-				available in Phase 1.
+				included.
 			</p>
 
 			<div className="mt-auto flex-none">
