@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { formatPostDate, getPostBySlug, getPosts } from "@/lib/blog";
 import { getSiteUrl, siteLinks } from "@/lib/links";
 import { buildOpenGraph, buildTwitter } from "@/lib/seo";
+import { siteConfig } from "@content/site";
 
 export const dynamicParams = false;
 
@@ -65,7 +66,7 @@ export async function generateMetadata({
 
 	const siteUrl = getSiteUrl();
 	const canonical = post.canonical ?? `${siteUrl}/blog/${post.slug}/`;
-	const ogTitle = `${post.title} — MOSAIC`;
+	const ogTitle = `${post.title} — ${siteConfig.name}`;
 
 	return {
 		title: post.title,

@@ -4,9 +4,8 @@ import { formatPostDate, getPosts, hasPosts } from "@/lib/blog";
 import { buildOpenGraph, buildTwitter } from "@/lib/seo";
 import { siteConfig } from "@content/site";
 
-const description =
-	"Notes on MOSAIC, monochrome design, and keeping software quiet.";
-const ogTitle = "The Log — MOSAIC";
+const description = `Notes on ${siteConfig.name}, monochrome design, and keeping software quiet.`;
+const ogTitle = `The Log — ${siteConfig.name}`;
 
 const CAPS_MUTED =
 	"font-sans text-label leading-[1.3] font-bold tracking-[0.12em] text-muted uppercase";

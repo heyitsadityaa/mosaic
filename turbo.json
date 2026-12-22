@@ -8,8 +8,7 @@
         "dist/**",
         ".next/**",
         "!.next/cache/**",
-        "!.next/dev/**",
-        "out/**"
+        "!.next/dev/**"
       ]
     },
     "dev": {

@@ -1420,11 +1420,13 @@ Each session prompt = this whole file + "Implement §X only".
 ## 14. Implementation amendments (apps/web)
 
 The marketing site is implemented as the `@mosaic/web` workspace package in
-`apps/web` using Next.js App Router with `output: "export"`. All landing
-sections in §4 are built with the tokens, typography, grid, and motion rules
-from §1–§7. This section records where the shipped site intentionally extends
-or adapts the original specification. `apps/web/README.md` documents commands,
-configuration, and deployment.
+`apps/web` using Next.js App Router with `output: "export"` and
+`distDir: "dist"`, which writes the static export to `apps/web/dist/` while
+build manifests remain in `.next/`. All landing sections in §4 are built with
+the tokens, typography, grid, and motion rules from §1–§7. This section
+records where the shipped site intentionally extends or adapts the original
+specification. `apps/web/README.md` documents commands, configuration, and
+deployment.
 
 ### 14.1 Scope exceptions to §0.4
 
@@ -1504,6 +1506,10 @@ footer when configured. No download route is added to `sitemap.xml`.
   links, Open Graph/Twitter URLs, RSS, sitemap, and robots. It defaults to
   `http://localhost:3000` for local previews and must be set to the production
   origin at build time.
+- Browser tab titles use the title-cased brand name `Mosaic` (and
+  `<page> — Mosaic` for inner pages). The tagline `A quiet record of the work.`
+  is kept in the footer only and is not appended to the tab title or default
+  SEO title.
 - The share image is a static `public/og.png` (1200×630) referenced as
   `/og.png` from `src/lib/seo.ts`. Dynamic image routes were intentionally
   avoided so the static export produces a normal `.png` URL.

@@ -12,7 +12,7 @@
 			"!apps/mobile/modules/*/android/.gradle",
 			"!apps/mobile/modules/*/android/.cxx",
 			"!apps/web/.next",
-			"!apps/web/out",
+			"!apps/web/dist",
 			"!apps/web/next-env.d.ts"
 		]
 	},

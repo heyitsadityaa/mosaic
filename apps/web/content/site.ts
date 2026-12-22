@@ -35,7 +35,7 @@ export type SiteConfig = {
 };
 
 export const siteConfig: SiteConfig = {
-	name: "MOSAIC",
+	name: "Mosaic",
 	tagline: "A quiet record of the work.",
 	description:
 		"A monochrome habit tracker for people who count quietly. Start a timer, keep a record, and let the grid show the truth.",

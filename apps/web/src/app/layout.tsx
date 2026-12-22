@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 	metadataBase: new URL(getSiteUrl()),
 	title: {
 		default: SITE_TITLE_DEFAULT,
-		template: "%s — MOSAIC",
+		template: `%s — ${siteConfig.name}`,
 	},
 	description: SITE_DESCRIPTION,
 	applicationName: siteConfig.name,

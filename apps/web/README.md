@@ -11,7 +11,7 @@ implements `DESIGN-WEB.md` with the monochrome design language from
   keyframes. Inter + JetBrains Mono via `next/font`.
 - **Content:** links and site metadata live in `content/site.ts`; blog posts are
   MDX files in `content/blog/`.
-- **Output:** static files in `apps/web/out/` (ignored by git).
+- **Output:** static files in `apps/web/dist/` (ignored by git).
 
 Everything is static. Changing a link, platform, or post requires editing the
 file and rebuilding.
@@ -23,7 +23,7 @@ Run from the repository root:
 ```bash
 pnpm install
 pnpm web:dev       # dev server at http://localhost:3000
-pnpm web:build     # static export into apps/web/out
+pnpm web:build     # static export into apps/web/dist
 pnpm --filter @mosaic/web typecheck
 pnpm --filter @mosaic/web lint
 pnpm lint          # Biome across the repo
@@ -42,7 +42,7 @@ fake availability claims are rendered.
 
 | Field | Purpose | Default |
 | --- | --- | --- |
-| `name` | Brand and wordmark text | `MOSAIC` |
+| `name` | Brand name and metadata title | `Mosaic` |
 | `tagline` | Footer tagline | `A quiet record of the work.` |
 | `description` | Meta description and RSS description | site description |
 | `links.github` | Source repo: fallback `STAR ON GITHUB ↗`, footer `Source` | `https://github.com/heyitsadityaa/mosaic` |
@@ -101,7 +101,7 @@ details.
 - Markdown is rendered with `next-mdx-remote` (RSC), `remark-gfm`, and
   `rehype-slug` for heading anchors. No syntax highlighter; code blocks are
   intentionally monochrome.
-- `apps/web/out/blog/__no-posts__/` is a build-time placeholder that returns
+- `apps/web/dist/blog/__no-posts__/` is a build-time placeholder that returns
   `notFound()` and `noindex`. It exists only so `output: "export"` has a
   `[slug]` route when no posts are published, and it is not linked anywhere.
 
@@ -116,6 +116,9 @@ the production origin at build time**:
 ```bash
 NEXT_PUBLIC_SITE_URL=https://mosaic.example.com pnpm web:build
 ```
+
+Browser tab titles use `Mosaic` (or `<page> — Mosaic` for inner pages), while
+the tagline `A quiet record of the work.` appears only in the footer.
 
 ## Appearance (light / dark / system)
 
@@ -146,20 +149,22 @@ posts emit `og:type=article` with published/modified times and tags.
 
 `next.config.ts` sets:
 
-- `output: "export"` — static HTML in `apps/web/out/`
+- `output: "export"` — static HTML in `apps/web/dist/`
+- `distDir: "dist"` — writes the static export to `dist/` instead of `out/`
+  while build manifests remain in `.next/`
 - `images.unoptimized: true` — no image optimization server
 - `trailingSlash: true` — routes emit `index.html` inside directory paths
 - `reactStrictMode: true`
 - `turbopack.rules["*.css"].loaders = ["@tailwindcss/turbopack"]` — Tailwind
   CSS v4 is compiled by Turbopack with no PostCSS config
 
-Deploy `apps/web/out/` to any static host (GitHub Pages, Cloudflare Pages,
+Deploy `apps/web/dist/` to any static host (GitHub Pages, Cloudflare Pages,
 Netlify, S3, nginx, etc.). The host must serve directory `index.html` files and
 404s from `404.html`. Preview locally with:
 
 ```bash
 pnpm web:build
-python3 -m http.server 4173 --directory apps/web/out
+python3 -m http.server 4173 --directory apps/web/dist
 ```
 
 Because the site is fully static, links, platforms, blog posts, sitemap entries,

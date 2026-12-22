@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@content/site";
 
-export const SITE_TITLE_DEFAULT = "MOSAIC — A quiet record of the work.";
+export const SITE_TITLE_DEFAULT = siteConfig.name;
 export const SITE_DESCRIPTION = siteConfig.description;
 
 /** Static 1200×630 share image in /public. */
