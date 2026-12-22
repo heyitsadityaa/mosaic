@@ -1,14 +1,8 @@
-import {
-	getFinePrint,
-	getPrimaryCta,
-	getStarCta,
-	getStoreLinks,
-} from "@/lib/links";
+import { getFinePrint, getStarCta, getStoreLinks } from "@/lib/links";
 import { CtaButton } from "../ui/CtaButton";
 import { ArrowUpRight } from "../ui/Icons";
 
 export function CtaSection() {
-	const cta = getPrimaryCta();
 	const star = getStarCta();
 	const finePrint = getFinePrint("·");
 	const storeLinks = getStoreLinks();
@@ -31,20 +25,13 @@ export function CtaSection() {
 				</div>
 
 				<div className="flex min-w-0 flex-col items-start xl:col-span-5 xl:col-start-8" data-reveal>
-					{cta || star ? (
-						<div className="flex w-full flex-col gap-3 md:w-[342px] xl:w-[220px]">
-							{cta ? (
-								<CtaButton cta={cta} tone="band" className="w-full" />
-							) : null}
-							{star ? (
-								<CtaButton
-									cta={star}
-									tone="band"
-									variant="outline"
-									className="w-full"
-								/>
-							) : null}
-						</div>
+					{star ? (
+						<CtaButton
+							cta={star}
+							tone="band"
+							variant="outline"
+							className="w-full md:w-[342px] xl:w-[220px]"
+						/>
 					) : null}
 					<p className="mt-4 font-sans text-label-sm leading-[1.3] font-semibold tracking-[0.12em] text-band-muted uppercase">
 						{finePrint}

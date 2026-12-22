@@ -1459,11 +1459,12 @@ it directly, and every other link blank; `platforms` is empty.
   directly in a new tab (`download` → `playStore` → `appStore`). With the default
   config, `GET THE APP` and `DIRECT DOWNLOAD` share the latest GitHub Release
   URL. Otherwise, if `links.github` is set → `STAR ON GITHUB ↗` links to the
-  repository. Otherwise no primary CTA is rendered (hero, nav, mobile menu, and
-  CTA section).
-- **GitHub star button:** when `links.github` is set, an outlined `STAR US ↗`
-  button links to the repository from the header, hero, CTA section, and
-  mobile menu, alongside the footer `Source` link.
+  repository. Otherwise no primary CTA is rendered. The primary CTA appears only
+  in the hero section.
+- **GitHub star button:** when `links.github` is set, a `STAR US ↗` button links
+  to the repository from the header (in place of the primary CTA) and mobile
+  menu, with outlined secondary variants in the hero and CTA section, alongside
+  the footer `Source` link.
 - **Fine print:** `GOOGLE SIGN-IN ONLY` by default. ` · iOS & ANDROID` (or the
   configured subset) is appended only when the platforms are known, inferred
   from `links.appStore` (iOS) / `links.playStore` (Android) or declared in
@@ -1482,7 +1483,7 @@ it directly, and every other link blank; `platforms` is empty.
 
 ### 14.3 Download links
 
-There is no `/download` route. The primary `GET THE APP` CTA and the
+There is no `/download` route. The hero-only primary `GET THE APP` CTA and the
 `DIRECT DOWNLOAD` secondary link both point to `links.download` when configured;
 with defaults, that is the repository's latest GitHub Release. Store links and
 `DIRECT DOWNLOAD` render as plain monochrome secondary links in the CTA;

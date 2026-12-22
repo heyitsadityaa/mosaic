@@ -66,17 +66,18 @@ fake availability claims are rendered.
 2. Else if `github` is set: `STAR ON GITHUB ↗` → the repository.
 3. Else: no primary CTA is rendered.
 
-There is no `/download` route; download and store links all point directly to
-their configured external destinations.
+The primary CTA appears only in the hero section. There is no `/download` route;
+download and store links all point directly to their configured external
+destinations.
 
 ### Fine print and secondary links
 
 - Fine print starts as `GOOGLE SIGN-IN ONLY`. Platforms are appended only when
   they are known: inferred from configured store links (`appStore` → iOS,
   `playStore` → Android) or listed explicitly in `platforms`.
-- When `links.github` is set, `STAR US ↗` renders as an outlined secondary
-  button in the header, hero, CTA section, and mobile menu, and as a `Source`
-  link in the footer.
+- When `links.github` is set, `STAR US ↗` renders as the header button (in place
+  of the primary CTA) and in the mobile menu, as an outlined secondary button in
+  the hero and CTA section, and as a `Source` link in the footer.
 - `playStore`, `appStore`, `download`, and `productHunt` render as plain
   monochrome text links when configured. `DIRECT DOWNLOAD` appears in the CTA
   section only; the footer omits it. There are no fake store badges.
