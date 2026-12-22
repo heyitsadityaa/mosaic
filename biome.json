@@ -10,7 +10,10 @@
 			"!apps/mobile/android",
 			"!apps/mobile/modules/*/android/build",
 			"!apps/mobile/modules/*/android/.gradle",
-			"!apps/mobile/modules/*/android/.cxx"
+			"!apps/mobile/modules/*/android/.cxx",
+			"!apps/web/.next",
+			"!apps/web/out",
+			"!apps/web/next-env.d.ts"
 		]
 	},
 	"assist": {
@@ -18,6 +21,11 @@
 			"source": {
 				"organizeImports": "off"
 			}
+		}
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
 		}
 	},
 	"linter": {

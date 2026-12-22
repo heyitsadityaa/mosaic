@@ -1,0 +1,41 @@
+---
+title: "Why MOSAIC stays monochrome"
+description: "A short sample draft that shows the blog frontmatter and typography. Set draft to false to publish it."
+date: "2026-10-15"
+tags: ["design", "notes"]
+draft: true
+---
+
+This is a draft entry. It is visible in `next dev` so you can preview the
+layout, and excluded from production builds and the RSS feed while
+`draft: false` is set.
+
+## The only color is the work
+
+MOSAIC uses one green heat ramp for daily focus levels. Every other surface is
+ink, ground, or a hairline.
+
+- **Level 0** — no focus logged. A plain cell, not a gap.
+- **Level 1** — 1s to 29m 59s.
+- **Level 2** — 30m to 1h 29m 59s.
+- **Level 3** — 1h 30m and up.
+
+> The grid is the reward. No feeds, no badges, no confetti.
+
+## Frontmatter reference
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `title` | Yes | Post title and page `<title>`. |
+| `description` | Yes | Summary shown in the index, RSS, and meta tags. |
+| `date` | Yes | `YYYY-MM-DD`. |
+| `updated` | No | `YYYY-MM-DD`. |
+| `tags` | No | List of strings. |
+| `draft` | No | `true` hides the post in production. |
+| `canonical` | No | Absolute URL that overrides the canonical link. |
+
+```ts
+export const draft = true;
+```
+
+To publish, set `draft: false` and rebuild the site.

@@ -11,6 +11,8 @@
 		"typecheck": "turbo run typecheck",
 		"mobile:start": "pnpm --filter @mosaic/mobile start",
 		"mobile:android": "pnpm --filter @mosaic/mobile android",
+		"web:dev": "pnpm --filter @mosaic/web dev",
+		"web:build": "pnpm --filter @mosaic/web build",
 		"android:preview": "./scripts/android-build.sh preview",
 		"android:preview:install": "./scripts/android-build.sh preview --install",
 		"android:release": "./scripts/android-release.sh",

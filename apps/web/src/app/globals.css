@@ -1,0 +1,365 @@
+@import "tailwindcss";
+
+/* Theme state variants driven by the pre-paint bootstrap on <html>. */
+@custom-variant dark (&:is(html[data-theme="dark"] *));
+@custom-variant os-dark {
+	@media (prefers-color-scheme: dark) {
+		&:is(html:not([data-theme]) *) {
+			@slot;
+		}
+	}
+}
+@custom-variant no-js (&:is(html:not(.js) *));
+@custom-variant pref-light (&:is(html[data-theme-preference="light"] *));
+@custom-variant pref-dark (&:is(html[data-theme-preference="dark"] *));
+@custom-variant pref-system (&:is(html[data-theme-preference="system"] *, html:not([data-theme-preference]) *));
+
+@theme inline {
+	--font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+	--color-ground: var(--ground);
+	--color-surface: var(--surface);
+	--color-line: var(--line);
+	--color-ink: var(--ink);
+	--color-muted: var(--muted);
+	--color-cell: var(--cell);
+	--color-card-border: var(--card-border);
+	--color-pip: var(--pip-bg);
+	--color-heat-low: var(--heat-low);
+	--color-heat-mid: var(--heat-mid);
+	--color-heat-high: var(--heat-high);
+	--color-band: var(--band);
+	--color-band-line: var(--band-line);
+	--color-band-text: var(--band-text);
+	--color-band-muted: var(--band-muted);
+
+	--spacing-gutter: var(--gutter);
+	--spacing-section: var(--section-pad);
+	--spacing-nav: var(--nav-h);
+	--container-content: var(--content-max);
+
+	--text-display: var(--fs-display);
+	--text-display--line-height: var(--lh-display);
+	--text-h2: var(--fs-h2);
+	--text-h2--line-height: var(--lh-h2);
+	--text-h3: var(--fs-h3);
+	--text-h3--line-height: var(--lh-h3);
+	--text-lead: var(--fs-lead);
+	--text-lead--line-height: var(--lh-lead);
+	--text-body-lg: var(--fs-body-lg);
+	--text-body-lg--line-height: var(--lh-body-lg);
+	--text-body: var(--fs-body);
+	--text-body--line-height: var(--lh-body);
+	--text-body-sm: var(--fs-body-sm);
+	--text-body-sm--line-height: var(--lh-body-sm);
+	--text-label: var(--fs-label);
+	--text-label--line-height: 1.3;
+	--text-label-sm: var(--fs-label-sm);
+	--text-label-sm--line-height: 1.3;
+	--text-mono-display: var(--fs-mono-display);
+	--text-mono-display--line-height: 1;
+	--text-mono: var(--fs-mono);
+	--text-mono--line-height: 1.2;
+	--text-mono-sm: var(--fs-mono-sm);
+	--text-mono-sm--line-height: 1.3;
+}
+
+/* Define every breakpoint in px: Tailwind sorts mixed-unit breakpoints out of order. */
+@theme {
+	--breakpoint-sm: 640px;
+	--breakpoint-md: 768px;
+	--breakpoint-lg: 1024px;
+	--breakpoint-xl: 1200px;
+	--breakpoint-2xl: 1408px;
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+	:root {
+		color-scheme: light dark;
+
+		/* Colour roles — light ground */
+		--ground: #ffffff;
+		--surface: #f4f4f4;
+		--line: #e6e6e6;
+		--ink: #000000;
+		--muted: #6b6b6b;
+		--cell: #ededed;
+		--card-border: transparent;
+		--pip-bg: var(--surface);
+
+		/* Heat ramp — the only chroma on the page */
+		--heat-low: #86efac;
+		--heat-mid: #22c55e;
+		--heat-high: #15803d;
+
+		/* Dark bands (Timer, CTA, Footer) — always dark in both themes */
+		--band: #000000;
+		--band-line: #1f1f1f;
+		--band-text: #ffffff;
+		--band-muted: #9b9b9b;
+
+		/* Type scale */
+		--fs-display: 56px;
+		--lh-display: 52px;
+		--fs-h2: 40px;
+		--lh-h2: 44px;
+		--fs-h3: 24px;
+		--lh-h3: 1.2;
+		--fs-lead: 16px;
+		--lh-lead: 26px;
+		--fs-body-lg: 17px;
+		--lh-body-lg: 27px;
+		--fs-body: 16px;
+		--lh-body: 26px;
+		--fs-body-sm: 14px;
+		--lh-body-sm: 22px;
+		--fs-label: 10px;
+		--fs-label-sm: 10px;
+		--fs-mono-display: 38px;
+		--fs-mono: 18px;
+		--fs-mono-sm: 14px;
+
+		/* Layout */
+		--gutter: 24px;
+		--section-pad: 72px;
+		--nav-h: 64px;
+		--content-max: 1440px;
+	}
+
+	@media (min-width: 768px) {
+		:root {
+			--fs-display: 96px;
+			--lh-display: 90px;
+			--fs-h2: 56px;
+			--lh-h2: 60px;
+			--fs-h3: 28px;
+			--fs-lead: 18px;
+			--lh-lead: 30px;
+			--fs-body-lg: 18px;
+			--lh-body-lg: 30px;
+			--fs-body: 17px;
+			--lh-body: 28px;
+			--fs-body-sm: 15px;
+			--lh-body-sm: 24px;
+			--fs-label: 11px;
+			--fs-label-sm: 10px;
+			--fs-mono-display: 60px;
+			--fs-mono: 20px;
+			--fs-mono-sm: 15px;
+
+			--gutter: 64px;
+			--section-pad: 96px;
+			--nav-h: 80px;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		:root {
+			--fs-display: 128px;
+			--lh-display: 120px;
+			--fs-h2: 80px;
+			--lh-h2: 84px;
+			--fs-h3: 32px;
+			--fs-lead: 20px;
+			--lh-lead: 32px;
+			--fs-body-lg: 20px;
+			--lh-body-lg: 32px;
+			--fs-body: 18px;
+			--lh-body: 30px;
+			--fs-body-sm: 15px;
+			--lh-body-sm: 24px;
+
+			--gutter: 96px;
+			--section-pad: 120px;
+			--nav-h: 80px;
+		}
+	}
+
+	:root[data-theme="light"] {
+		color-scheme: light;
+	}
+
+	:root[data-theme="dark"] {
+		color-scheme: dark;
+		--ground: #000000;
+		--surface: #111111;
+		--line: #1f1f1f;
+		--ink: #ffffff;
+		--muted: #9b9b9b;
+		--cell: #1a1a1a;
+		--card-border: var(--line);
+		--pip-bg: var(--ground);
+		--band: #111111;
+	}
+
+	/* No-JS fallback when the inline bootstrap has not set data-theme. */
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme]) {
+			color-scheme: dark;
+			--ground: #000000;
+			--surface: #111111;
+			--line: #1f1f1f;
+			--ink: #ffffff;
+			--muted: #9b9b9b;
+			--cell: #1a1a1a;
+			--card-border: var(--line);
+			--pip-bg: var(--ground);
+			--band: #111111;
+		}
+	}
+
+	img,
+	svg,
+	video {
+		display: block;
+		max-width: 100%;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-weight: 700;
+		text-wrap: balance;
+	}
+
+	p {
+		text-wrap: pretty;
+	}
+
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
+
+	::selection {
+		background: var(--ink);
+		color: var(--ground);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+	}
+
+	.band :focus-visible {
+		outline-color: var(--band-text);
+	}
+
+	/* Scroll reveal (progressive enhancement). */
+	.js [data-reveal] {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+
+	.js [data-reveal].is-visible {
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity 400ms var(--ease-out),
+			transform 400ms var(--ease-out);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.js [data-reveal] {
+			transform: none;
+		}
+
+		.js [data-reveal].is-visible {
+			transition: opacity 200ms linear;
+		}
+	}
+}
+
+@keyframes hero-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes hero-screen-in {
+	from {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes hero-fade {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes sheet-in {
+	from {
+		transform: translateY(100%);
+	}
+
+	to {
+		transform: translateY(0);
+	}
+}
+
+/* Timer flip clock keyframes adapted from 8StarLabs UI Flip Clock. */
+.animate-flip-top {
+	animation: flip-top-anim 0.6s ease-in forwards;
+}
+
+.animate-flip-bottom {
+	animation: flip-bottom-anim 0.6s ease-out forwards;
+}
+
+@keyframes flip-top-anim {
+	0% {
+		transform: rotateX(0deg);
+		z-index: 30;
+	}
+
+	50%,
+	100% {
+		transform: rotateX(-90deg);
+		z-index: 10;
+	}
+}
+
+@keyframes flip-bottom-anim {
+	0%,
+	50% {
+		transform: rotateX(90deg);
+		z-index: 10;
+	}
+
+	100% {
+		transform: rotateX(0deg);
+		z-index: 30;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.animate-flip-top {
+		animation: none;
+		transform: rotateX(-90deg);
+	}
+
+	.animate-flip-bottom {
+		animation: none;
+		transform: rotateX(0deg);
+	}
+}
